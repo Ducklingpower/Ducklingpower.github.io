@@ -17,7 +17,7 @@
   <a class="name" href="../index.html">Elijah Perez</a>
   <ul>
     <li><a href="../index.html#projects">Projects</a></li>
-    <li><a href="../index.html#about">About</a></li>
+    <li><a href="../index.html#achievements">Achievements</a></li>
     <li><a href="../index.html#resume">Resume</a></li>
     <li><a href="../index.html#contact">Contact</a></li>
   </ul>
@@ -28,74 +28,60 @@
 <header class="page-head">
   <p class="kicker">UC Riverside senior design · team of four · 2025</p>
   <h1>Energy-harvesting semi-active suspension</h1>
-  <p class="lede">A bench-top quarter-car rig with a damper that changes its own damping under skyhook control, and a linear generator that harvests the vibration it is damping.</p>
-  <dl class="facts">
-    <div><dt>Status</dt><dd>Finished. A working prototype with model, simulation and test results.</dd></div>
-    <div><dt>My part</dt><dd>One of a team of four.</dd></div>
-    <div><dt>Tools</dt><dd>MATLAB, Simulink, Arduino</dd></div>
-  </dl>
+  <p class="lede">Active suspension makes a car ride better but costs energy. For our senior design project we built a small suspension rig that adjusts its own damper with a skyhook controller, and charges itself from the bumps it is absorbing.</p>
+  <p class="meta-line">Working prototype with model, simulation and tests · MATLAB, Simulink, Arduino</p>
 </header>
 
 <div class="prose">
-<h2>The problem</h2>
-<p>Active suspension improves ride but costs energy. Our team set out to build a suspension that adjusts its own damping and is powered by the vibration it is damping.</p>
-
-<h2>The rig</h2>
-<p>A quarter-car model on the bench: two plates on springs for the body and the wheel, a motor-driven crank as the road, and four ultrasonic sensors that measure both plates. The damper changes its resistance with a servo-driven shutter that opens and closes the fluid passage. A linear generator with 24 magnets and 250 m of wire turns the plate motion into charge on a capacitor.</p>
-
 <figure class="photo">
     <img src="../assets/img/capstone-rig.webp" width="1800" height="953" alt="Three CAD renders: a tall aluminum-frame test rig with two plates, springs and a damper driven from below by a motor; the damper&#x27;s rod, pistons and end caps laid out along its axis; and a ring-shaped linear generator with two ultrasonic sensors.">
-    <figcaption>The test rig in section, the parts of the variable damper, and the linear generator (CAD renders from the final report).</figcaption>
+    <figcaption>The rig, the adjustable damper and the generator.</figcaption>
   </figure>
 
-<h2>Skyhook control</h2>
-<p>The rig is a two-mass system: the wheel plate <math><msub><mi>m</mi><mn>1</mn></msub></math> on the road, and the body plate <math><msub><mi>m</mi><mn>2</mn></msub></math> on top of it, joined by a spring <math><msub><mi>k</mi><mn>2</mn></msub></math> and the adjustable damper <math><mrow><msub><mi>c</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math>.</p>
-<div class="eq"><math display="block"><mrow><msub><mi>m</mi><mn>1</mn></msub><msub><mover accent="true"><mi>x</mi><mo>¨</mo></mover><mn>1</mn></msub><mo>=</mo><mo>−</mo><msub><mi>k</mi><mn>1</mn></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mi>y</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>c</mi><mn>1</mn></msub><mo stretchy="false">(</mo><msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mn>1</mn></msub><mo>−</mo><mover accent="true"><mi>y</mi><mo>˙</mo></mover><mo stretchy="false">)</mo><mo>+</mo><msub><mi>k</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>+</mo><msub><mi>c</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace width="0.167em"/><mo stretchy="false">(</mo><msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mn>2</mn></msub><mo>−</mo><msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mn>1</mn></msub><mo stretchy="false">)</mo></mrow></math></div>
-<div class="eq"><math display="block"><mrow><msub><mi>m</mi><mn>2</mn></msub><msub><mover accent="true"><mi>x</mi><mo>¨</mo></mover><mn>2</mn></msub><mo>=</mo><mo>−</mo><msub><mi>k</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>c</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace width="0.167em"/><mo stretchy="false">(</mo><msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mn>2</mn></msub><mo>−</mo><msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mn>1</mn></msub><mo stretchy="false">)</mo></mrow></math></div>
-<p>The skyhook idea is to damp the body as if its damper were attached to a fixed point in the sky and not to the wheel. Then the damper would only ever resist the body's own motion, and the road could not push the body through it.</p>
+<h2>The rig</h2>
+<p>It is one corner of a car on a bench. A top plate stands in for the body and a bottom plate for the wheel, with springs between them, and a motor underneath shakes the whole thing like a road. Ultrasonic sensors watch both plates. The damper between the plates has a shutter inside, turned by a small servo, that opens and closes the path the fluid flows through, so its resistance can be changed on the fly. Beside it, a generator with 24 magnets and 250 m of wire turns the motion into charge on a capacitor.</p>
+
+<h2>The skyhook controller</h2>
+<p>The controller's goal is to keep the body still while the wheel follows the road. The idea it borrows is the skyhook: imagine the body's damper were hooked to a fixed point in the sky and not to the wheel. That damper would only ever resist the body's own motion. The road could shake the wheel as much as it liked and never push the body through the damper.</p>
 
 <figure class="diagram small">
     <div class="scroll"><a href="../assets/img/capstone-skyhook.png" title="Open the figure at full size"><img src="../assets/img/capstone-skyhook.png" width="1500" height="902" loading="lazy" alt="Two sketches. Left, the quarter-car model: body mass m2 above wheel mass m1, joined by spring k2 and adjustable damper C2 of t, with the wheel on spring k1 and damper C1 over the road input y. Right, the skyhook model: the body mass hangs from a damper C sky attached to a fixed point, with only the spring k2 below it."></a></div>
-    <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>The quarter-car model and the skyhook model it is controlled to imitate.</figcaption>
+    <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>The real system on the left, and the skyhook system the controller tries to make it behave like.</figcaption>
   </figure>
 
-<p>A real damper sits between the body and the wheel, so it can only imitate the sky damper some of the time. The control law is a switch. When the body's velocity and its velocity relative to the wheel have the same sign, the real damper pushes the way the sky damper would, so it is set stiff. Otherwise it would push the body the wrong way, so it is set soft:</p>
-<div class="eq"><math display="block"><mrow><msub><mi>c</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo>{</mo><mtable><mtr><mtd style="text-align:left;padding-right:1.2em"><msub><mi>c</mi><mi mathvariant="normal">max</mi></msub></mtd><mtd style="text-align:left"><msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mn>2</mn></msub><mspace width="0.167em"/><mo stretchy="false">(</mo><msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mn>2</mn></msub><mo>−</mo><msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mn>1</mn></msub><mo stretchy="false">)</mo><mo>&gt;</mo><mn>0</mn></mtd></mtr><mtr><mtd style="text-align:left;padding-right:1.2em"><msub><mi>c</mi><mi mathvariant="normal">min</mi></msub></mtd><mtd style="text-align:left"><mtext>otherwise</mtext></mtd></mtr></mtable></mrow></mrow></math></div>
+<p>No one can bolt a damper to the sky, but a damper that can change its stiffness can imitate one some of the time. The logic is a single test, made many times a second. If the body and the gap between body and wheel are moving the same way, the real damper is pushing the way the sky damper would, so make it stiff. If they are moving opposite ways, it would be pushing the body the wrong way, so make it soft:</p>
+<div class="eq"><math display="block"><mrow><mi>c</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo>{</mo><mtable><mtr><mtd style="text-align:left;padding-right:1.2em"><msub><mi>c</mi><mi mathvariant="normal">max</mi></msub></mtd><mtd style="text-align:left"><msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mn>2</mn></msub><mspace width="0.167em"/><mo stretchy="false">(</mo><msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mn>2</mn></msub><mo>−</mo><msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mn>1</mn></msub><mo stretchy="false">)</mo><mo>&gt;</mo><mn>0</mn></mtd></mtr><mtr><mtd style="text-align:left;padding-right:1.2em"><msub><mi>c</mi><mi mathvariant="normal">min</mi></msub></mtd><mtd style="text-align:left"><mtext>otherwise</mtext></mtd></mtr></mtable></mrow></mrow></math></div>
+<p class="where"><math><msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mn>2</mn></msub></math> is the velocity of the body and <math><msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mn>1</mn></msub></math> the velocity of the wheel.</p>
 
 <figure class="diagram">
     <div class="scroll"><a href="../assets/img/capstone-control-loop.png" title="Open the figure at full size"><img src="../assets/img/capstone-control-loop.png" width="1800" height="724" loading="lazy" alt="Control loop. Accelerometers on the body and wheel masses are integrated to velocities v1 and v2, which enter the skyhook controller. The controller outputs a shutter angle theta that sets the damper coefficient C2 of t, and the current damping coefficient is fed back."></a></div>
-    <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>The control loop from the report: velocities of the two masses go into the skyhook controller, which sets the damper's shutter angle.</figcaption>
+    <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>The loop: the two velocities go into the controller, and the controller sets the angle of the damper's shutter.</figcaption>
   </figure>
 
-<p>On the rig the Arduino computes both velocities from the smoothed ultrasonic readings, evaluates the switch, and moves the shutter servo to one of two positions.</p>
+<p>On the rig an Arduino does this. It works out both velocities from the ultrasonic readings, runs the test, and flips the shutter servo between its two positions.</p>
 
-<h2>Simulation</h2>
-<p>We ran the control law in Simulink on the two-mass model against the same model with a passive damper. With skyhook control the body settles after a road step with far less oscillation.</p>
+<h2>Does it work?</h2>
+<p>In simulation, yes. We ran the same two-mass model twice in Simulink, once with an ordinary damper and once with the skyhook logic, and hit both with a step in the road. The ordinary one bounces for several cycles. The skyhook one settles within about one.</p>
 
 <figure class="chart">
     <picture>
-      <source media="(max-width: 600px)" srcset="../assets/img/capstone-skyhook-sim-narrow.png" width="855" height="632">
-      <img src="../assets/img/capstone-skyhook-sim.png" width="1779" height="676" loading="lazy" alt="Line chart of displacement against time from 4 to 11.6 seconds. The road input steps up at 4 seconds and down at 8 seconds. The body with a passive damper overshoots and rings for several cycles after each step. The body with skyhook control overshoots less and settles within about one cycle.">
+      <source media="(max-width: 600px)" srcset="../assets/img/capstone-skyhook-sim-narrow.png" width="869" height="634">
+      <img src="../assets/img/capstone-skyhook-sim.png" width="1736" height="678" loading="lazy" alt="Line chart of body displacement against time from 4 to 11.6 seconds. The road steps up at 4 seconds and down at 8 seconds. With a passive damper the body overshoots and rings for several cycles after each step. With skyhook control it overshoots less and settles within about one cycle.">
     </picture>
-    <figcaption>Body response to road steps in the Simulink model, passive damper against skyhook control. Redrawn from the scope plot in the final report, which gives no units.</figcaption>
+    <figcaption>The body's response to a step in the road, from our Simulink model. Redrawn from the plot in the final report.</figcaption>
   </figure>
 
-<h2>Test results</h2>
+<p>On the bench we checked the model against the real rig. The model predicted the rig's first natural frequency at 5.531 Hz, and a frequency sweep measured 5.415 Hz. The generator charged its capacitor to 2.9 V in about a minute of shaking.</p>
+
 <figure class="chart">
     <picture>
-      <source media="(max-width: 600px)" srcset="../assets/img/capstone-test-narrow.png" width="882" height="638">
-      <img src="../assets/img/capstone-test.png" width="1782" height="638" loading="lazy" alt="Amplitude spectrum of the top plate displacement from 0 to 15 hertz, with a single sharp peak of 18 millimetres at 5.415 hertz and a dashed line marking the model&#x27;s prediction at 5.531 hertz.">
+      <source media="(max-width: 600px)" srcset="../assets/img/capstone-test-narrow.png" width="902" height="640">
+      <img src="../assets/img/capstone-test.png" width="1782" height="640" loading="lazy" alt="Amplitude spectrum of the top plate displacement from 0 to 15 hertz, with a single sharp peak at 5.415 hertz and a dashed line marking the model&#x27;s prediction at 5.531 hertz.">
     </picture>
-    <figcaption>Chirp test of the rig: amplitude spectrum of the body plate motion. The peak is at 5.415 Hz; the model predicted 5.531 Hz.</figcaption>
+    <figcaption>The rig's measured resonance against the model's prediction.</figcaption>
   </figure>
-<ul>
-  <li>The two-mass model predicted a first natural frequency of 5.531 Hz. A chirp test measured 5.415 Hz.</li>
-  <li>Fitting the model to a release test gave the rig's own damping, 2.1 N·s/m.</li>
-  <li>The generator charged its capacitor to 2.9 V in about a minute of shaking at 3.5 Hz.</li>
-</ul>
 
-<h2>Limits</h2>
-<p>The springs turned out too soft, which left the system overdamped, and the shutter valve had high rotational resistance. The damper's effect could be read from response amplitudes, but its damping coefficient against shutter angle could not be identified directly.</p>
+<p>The prototype also showed its limits. The springs we chose were too soft, which left the rig overdamped, and the shutter was stiff to turn. We could see the damper's effect in how far the plates moved, but could not measure its damping at each shutter angle directly.</p>
 </div>
 
 <nav class="pager" aria-label="More projects">

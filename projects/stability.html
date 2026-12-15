@@ -17,7 +17,7 @@
   <a class="name" href="../index.html">Elijah Perez</a>
   <ul>
     <li><a href="../index.html#projects">Projects</a></li>
-    <li><a href="../index.html#about">About</a></li>
+    <li><a href="../index.html#achievements">Achievements</a></li>
     <li><a href="../index.html#resume">Resume</a></li>
     <li><a href="../index.html#contact">Contact</a></li>
   </ul>
@@ -28,84 +28,71 @@
 <header class="page-head">
   <p class="kicker">Purdue AI Racing · current research</p>
   <h1>Stability package</h1>
-  <p class="lede">A 100 Hz layer between the controllers and the car. It detects when the tires are past their limit and acts on the steering, the brakes and the drive. In closed-loop simulation it holds a corner exit where the current stack spins six times out of six.</p>
-  <dl class="facts">
-    <div><dt>Status</dt><dd>Simulation only. Going into the team's stack one method at a time; the detector is in review.</dd></div>
-    <div><dt>My part</dt><dd>Design, the C++ package, the test plan and the analysis.</dd></div>
-    <div><dt>Tools</dt><dd>C++, ROS 2, Python, PAIRSim</dd></div>
-  </dl>
+  <p class="lede">Our race car follows its plan very precisely, right up until the tires let go. Then nothing in the software knows the car is sliding, and a small slide turns into a spin. I'm building the layer that catches it.</p>
+  <p class="meta-line">Tested in simulation, going onto the car one piece at a time · C++, ROS 2, Python</p>
 </header>
 
 <div class="prose">
-<h2>The problem</h2>
-<p>The stack tracks a planned race line and speed profile, and it tracks them well. But neither the planner nor the MPC knows when the tires let go. In a slide the car slows, the speed controller answers with throttle, and the slide becomes a spin.</p>
-
-<h2>How it works</h2>
-<p>The package is one node that runs every 10 ms, after the MPC and the acceleration interface and before the car. A detector runs first. Behind it, each actuator has exactly one owner, so two methods never fight over the same command.</p>
-
 <figure class="diagram">
-    <div class="scroll"><a href="../assets/img/stab-package.png" title="Open the figure at full size"><img src="../assets/img/stab-package.png" width="1800" height="845" alt="Block diagram of the vehicle stability package. A detect block computes a stability index from yaw-rate excess, oversteer angle, rear slip ratio and rear grip budget. An act block holds countersteer on the steering, dynamic brake bias and ABS on the brakes, and traction control on the drive, plus a recovery mode. The vehicle model feeds the detector, the MPC and acceleration interface feed the act block, and a lap learner sends a speed cap to the planner."></a></div>
-    <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>The package and where it sits. The recovery mode in the diagram is parked and was switched off for every result on this page.</figcaption>
+    <picture>
+      <source media="(max-width: 600px)" srcset="../assets/img/stab-save-narrow.png" width="814" height="478">
+      <img src="../assets/img/stab-save.png" width="1614" height="901" alt="Top view of a left-hand corner exit. Blue car outlines follow the track through the corner and down the next straight. Red car outlines start on the same path, then rotate more and more until the car is sideways across the track.">
+    </picture>
+    <figcaption>The same corner, driven twice in simulation at full throttle with less rear grip than the software expects. Red: today's software. Blue: the same software with the stability package.</figcaption>
   </figure>
 
+<h2>Why the car spins</h2>
+<p>The car plans a line and a speed for every point on the track, and a controller follows that plan. It does this well. What it does not have is any sense of the tires giving up. When the rear starts to slide, the car slows down a little, the speed controller sees that it is behind its plan, and it asks for more throttle. More throttle on a sliding rear axle is exactly what finishes the spin.</p>
+
+<h2>What the package does</h2>
+<p>The stability package sits between the controllers and the car and runs 100 times a second. Its first job is to notice a slide. A car that is gripping rotates as fast as its steering asks for, and no faster than its tires can hold. So the package keeps a simple model of the car running next to the real one, and compares the two:</p>
+<div class="eq"><math display="block"><mrow><mi>e</mi><mo>=</mo><mi>r</mi><mo>−</mo><msub><mi>r</mi><mi mathvariant="normal">ref</mi></msub></mrow></math></div>
+<p class="where"><math><mi>r</mi></math> is how fast the car is really rotating, <math><msub><mi>r</mi><mi mathvariant="normal">ref</mi></msub></math> is how fast a gripping car would rotate with the same steering and speed. When <math><mi>e</mi></math> grows, the rear is stepping out.</p>
+
+<p>Once it sees a slide, it adjusts the three commands going to the car. Each one has a single, simple job.</p>
+
+<h3>Stability steering</h3>
+<p>The steering command is normally the sum of what the planned path needs and a correction for tracking error. The package adds a third term, a countersteer that turns the front wheels against the rotation the car should not have:</p>
+<div class="eq"><math display="block"><mrow><mi>δ</mi><mo>=</mo><msub><mi>δ</mi><mi mathvariant="normal">path</mi></msub><mo>+</mo><msub><mi>δ</mi><mi mathvariant="normal">feedback</mi></msub><mo>+</mo><msub><mi>δ</mi><mi mathvariant="normal">countersteer</mi></msub><mo>,</mo><mspace width="2em"/><msub><mi>δ</mi><mi mathvariant="normal">countersteer</mi></msub><mo>=</mo><mo>−</mo><mi>k</mi><mspace width="0.167em"/><mi>e</mi></mrow></math></div>
+<p class="where">The gain <math><mi>k</mi></math> is not fixed. It is zero while the rear tires grip and rises as they let go, and the countersteer is limited in size and in how fast it can change.</p>
+
+<h3>Stability braking</h3>
+<p>A tire that is cornering hard has little grip left for braking. The package works out how much brake force the rear axle can still take while it carries the corner, and moves anything beyond that to the front:</p>
+<div class="eq"><math display="block"><mrow><msub><mi>F</mi><mi mathvariant="normal">brake</mi></msub><mo>≤</mo><mi>μ</mi><msub><mi>F</mi><mi>z</mi></msub><mspace width="0.167em"/><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mfrac><msub><mi>F</mi><mi>y</mi></msub><mrow><mi>μ</mi><msub><mi>F</mi><mi>z</mi></msub></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></math></div>
+<p class="where"><math><msub><mi>F</mi><mi mathvariant="normal">brake</mi></msub></math> is the brake force at the rear axle, <math><mrow><mi>μ</mi><msub><mi>F</mi><mi>z</mi></msub></mrow></math> is the most the rear tires can do in any direction at their present load, and <math><msub><mi>F</mi><mi>y</mi></msub></math> is the side force they are already making.</p>
+
+<h3>Traction control</h3>
+<p>If the rear wheels start to spin under power, the throttle is cut until they hook up again.</p>
+
+<figure class="chart">
+    <picture>
+      <source media="(max-width: 600px)" srcset="../assets/img/stab-inputs-narrow.png" width="1208" height="1501">
+      <img src="../assets/img/stab-inputs.png" width="1782" height="1420" loading="lazy" alt="Three charts against time through the corner. Top: sideslip angle; today&#x27;s software climbs past 30 degrees and spins, with the package it peaks near 5 degrees and returns to zero. Middle: steering asked in black and steering sent in red, with a red area where countersteer is added. Bottom: throttle asked in black and throttle sent in red, with a red area where the throttle is cut.">
+    </picture>
+    <figcaption>The corner in the picture above, against time. Everything in red is what the package added: a couple of degrees of countersteer and a short throttle cut, each for less than a second.</figcaption>
+  </figure>
+
+<h2>Braking hard in the middle of a corner</h2>
+<p>The second test is the opposite case. The car is told to brake hard while it is already cornering, again on a rear axle with less grip than expected. Today's software asks both axles for full braking and the rear slides. The package takes brake pressure off the rear for the moment it is needed.</p>
+
+<figure class="chart">
+    <picture>
+      <source media="(max-width: 600px)" srcset="../assets/img/stab-brake-narrow.png" width="1478" height="1141">
+      <img src="../assets/img/stab-brake.png" width="1782" height="1101" loading="lazy" alt="Two charts against time. Top: sideslip angle; today&#x27;s software peaks at about 13 degrees, with the package about 7 degrees. Bottom: rear brake pressure asked in black and sent in red, with a red area where pressure is taken off the rear.">
+    </picture>
+    <figcaption>A hard brake step mid-corner. The red area is brake pressure the package kept away from the rear axle.</figcaption>
+  </figure>
+
+<h2>How it did</h2>
+<p>Every test was run six times with and six times without the package, in simulation, with the rear grip cut by 15 % in a way the software is not told about.</p>
 <ul>
-  <li><b>Detect.</b> A linear model of the car runs beside the real one. It says what yaw rate the steering is asking for, limited to what the tires' friction allows. Yaw rate beyond that is the yaw excess, which becomes a stability index and a slide flag. Detect moves no actuator.</li>
-  <li><b>Countersteer.</b> Steers back the excess yaw rate, with a gain set by how much rear grip is left.</li>
-  <li><b>Brakes.</b> A friction budget per axle moves brake pressure forward while the rear is carrying the corner. A bias shift takes brake off the axle that is nearing lock-up and keeps the total. Anti-lock control runs last.</li>
-  <li><b>Traction control.</b> Cuts drive when the rear wheels spin.</li>
+  <li><b>Full throttle out of the corner:</b> today's software spun all six times. With the package the car never slid more than 5.2°.</li>
+  <li><b>Hard brake mid-corner:</b> the slide peaked at 10.9 to 13.5° without the package and 5.8 to 7.5° with it.</li>
+  <li><b>Thirteen laps on that weak rear axle:</b> today's software stopped in all six runs, within three laps. With the package all six finished.</li>
+  <li><b>A healthy car on a normal lap:</b> the package barely acts and the lap time does not change (87.92 s against 87.88 s).</li>
 </ul>
-
-<h2>The detector's math</h2>
-<p>The largest yaw rate the tires can hold at speed <math><mi>v</mi></math> follows from the lateral force each axle can still make:</p>
-<div class="eq"><math display="block"><mrow><msub><mi>r</mi><mi mathvariant="normal">max</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi>m</mi><mspace width="0.167em"/><mi>v</mi></mrow></mfrac><mspace width="0.167em"/><mi>min</mi><mrow><mo>(</mo><msub><mi>μ</mi><mrow><mi>y</mi><mo>,</mo><mi>f</mi></mrow></msub><msub><mi>F</mi><mrow><mi>z</mi><mo>,</mo><mi>f</mi></mrow></msub><mspace width="0.167em"/><mfrac><mi>L</mi><msub><mi>l</mi><mi>r</mi></msub></mfrac><mo>,</mo><mspace width="0.25em"/><mspace width="0.25em"/><msub><mi>μ</mi><mrow><mi>y</mi><mo>,</mo><mi>r</mi></mrow></msub><msub><mi>F</mi><mrow><mi>z</mi><mo>,</mo><mi>r</mi></mrow></msub><mspace width="0.167em"/><mfrac><mi>L</mi><msub><mi>l</mi><mi>f</mi></msub></mfrac><mo>)</mo></mrow></mrow></math></div>
-<p>The linear car's response to the steering that was sent, <math><msub><mi>r</mi><mi mathvariant="normal">lin</mi></msub></math>, is clipped to that limit to give the reference. The yaw excess is the part of the measured yaw rate <math><mi>r</mi></math> beyond it:</p>
-<div class="eq"><math display="block"><mrow><msub><mi>r</mi><mi mathvariant="normal">ref</mi></msub><mo>=</mo><mi mathvariant="normal">clip</mi><mrow><mo>(</mo><msub><mi>r</mi><mi mathvariant="normal">lin</mi></msub><mo>,</mo><mspace width="0.25em"/><mo>−</mo><msub><mi>r</mi><mi mathvariant="normal">max</mi></msub><mo>,</mo><mspace width="0.25em"/><msub><mi>r</mi><mi mathvariant="normal">max</mi></msub><mo>)</mo></mrow></mrow></math></div>
-<div class="eq"><math display="block"><mrow><mi>e</mi><mo>=</mo><mi>r</mi><mo>−</mo><mi mathvariant="normal">clip</mi><mrow><mo>(</mo><mi>r</mi><mo>,</mo><mspace width="0.25em"/><mn>0</mn><mo>,</mo><mspace width="0.25em"/><msub><mi>r</mi><mi mathvariant="normal">ref</mi></msub><mo>)</mo></mrow></mrow></math></div>
-<p>The stability index compares the yaw excess and the rear drive slip <math><msub><mi>s</mi><mrow><mi>x</mi><mo>,</mo><mi>r</mi></mrow></msub></math> with their thresholds. A slide is flagged when <math><mrow><mi>I</mi><mo>&gt;</mo><mn>1</mn></mrow></math>:</p>
-<div class="eq"><math display="block"><mrow><mi>I</mi><mo>=</mo><mi>max</mi><mrow><mo>(</mo><mfrac><mrow><mo stretchy="false">|</mo><mi>e</mi><mo stretchy="false">|</mo></mrow><msub><mi>e</mi><mi mathvariant="normal">th</mi></msub></mfrac><mo>,</mo><mspace width="0.25em"/><mfrac><msub><mi>s</mi><mrow><mi>x</mi><mo>,</mo><mi>r</mi></mrow></msub><msub><mi>s</mi><mi mathvariant="normal">th</mi></msub></mfrac><mo>)</mo></mrow></mrow></math></div>
-<p class="where"><math><mrow><msub><mi>μ</mi><mi>y</mi></msub><msub><mi>F</mi><mi>z</mi></msub></mrow></math> is the peak lateral force of an axle at its present load, from the vehicle model and the tire model; <math><mrow><mi>L</mi><mo>=</mo><msub><mi>l</mi><mi>f</mi></msub><mo>+</mo><msub><mi>l</mi><mi>r</mi></msub></mrow></math> is the wheelbase. None of this needs the lateral velocity, which is the hardest state to estimate.</p>
-
-<h2>Results</h2>
-<p>All results are closed-loop simulation with the full stack driving. The edge cases cut the rear grip by 15 % in a copy of the simulator that the controllers do not know about. Six runs per case.</p>
-
-<div class="table-wrap">
-<table class="results">
-  <thead><tr><th>Test</th><th>Measure</th><th class="num">Current stack</th><th class="num">With the package</th></tr></thead>
-  <tbody>
-    <tr><td>Full throttle out of Turn 5, weak rear</td><td>Peak sideslip</td><td class="num">spins in 6 of 6</td><td class="num">4.8 to 5.2°, no spin</td></tr>
-    <tr><td rowspan="2">Hard brake step mid-corner, weak rear</td><td>Peak sideslip</td><td class="num">10.9 to 13.5°</td><td class="num">5.8 to 7.5°</td></tr>
-    <tr><td>Largest lateral error</td><td class="num">1.63 to 1.76 m</td><td class="num">1.86 to 2.30 m</td></tr>
-    <tr><td>13 laps on the weak rear</td><td>Runs that stopped</td><td class="num">6 of 6</td><td class="num">0 of 6</td></tr>
-    <tr><td rowspan="2">Healthy car, line driven 6 % too fast</td><td>Lap time (median)</td><td class="num">96.31 s</td><td class="num">94.69 s</td></tr>
-    <tr><td>Peak sideslip</td><td class="num">10.4°</td><td class="num">5.8°</td></tr>
-    <tr><td>Healthy car, 20 normal laps</td><td>Lap time (median)</td><td class="num">87.88 s</td><td class="num">87.92 s</td></tr>
-  </tbody>
-</table>
-</div>
-
-<figure class="chart">
-    <a href="../assets/img/stab-power-exit.png" title="Open the figure at full size"><img src="../assets/img/stab-power-exit.png" width="1573" height="1375" loading="lazy" alt="Stacked traces against distance along the lap for the power exit. Bars at the top show when the detector flags a slide and when countersteer and traction control act. Sideslip of the current stack climbs past 30 degrees, a spin; with the package it peaks near 5 degrees. Below: steering, throttle, front and rear brake commands."></a>
-    <figcaption><span class="hint">Tap to open at full size. </span>Full throttle out of Turn 5 on the weak rear, the median run. Gray: the current stack, which spins. Blue: with the package. The bars show when the detector flags a slide (D) and when countersteer (M1), the brake methods (M2), traction control (M3) and ABS act.</figcaption>
-  </figure>
-
-<figure class="chart">
-    <a href="../assets/img/stab-brake-entry.png" title="Open the figure at full size"><img src="../assets/img/stab-brake-entry.png" width="1573" height="1375" loading="lazy" alt="The same stacked traces for a hard brake step in the middle of a corner. Sideslip of the current stack peaks above 10 degrees; with the package it stays lower. The package moves brake pressure from the rear to the front and ABS acts briefly."></a>
-    <figcaption><span class="hint">Tap to open at full size. </span>A hard brake step in the middle of a corner on the weak rear. The package moves brake pressure off the rear axle (bottom two panels), so the rear keeps its grip for cornering.</figcaption>
-  </figure>
-
-<p>On a healthy car driving a normal lap the package is almost silent, and the lap time is unchanged.</p>
-
-<figure class="chart">
-    <div class="scroll"><a href="../assets/img/stab-clean-lap.png" title="Open the figure at full size"><img src="../assets/img/stab-clean-lap.png" width="1636" height="615" loading="lazy" alt="A lap-long timeline showing brief marks where each method acts on a clean lap, with the seconds per lap at the right: detector flag 3.8, countersteer 0.7, brakes 0.4, traction control 0.4, ABS 0. Below, the speed along the lap."></a></div>
-    <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>One clean lap of the healthy car: where each method acts, with its seconds of action per lap at the right.</figcaption>
-  </figure>
-
-<h2>What it costs, and what is open</h2>
-<ul>
-  <li>On the hard brake step the car runs wider: more than 2 m off the line in 4 of 6 runs. Holding the rear costs front grip.</li>
-  <li>On a line that deliberately asks for 1.5 times the braking grip, the package stays closer to the line (4.7 m off it against 6.9 m) but is slower, and two of six runs stopped. That case is still open.</li>
-  <li>Nothing here has run on the car. Each method goes into the team's stack as its own change: unit tests, replay on logged data, simulation, then a shadow run on the car before it is switched on.</li>
-</ul>
+<p>It is not free. On the brake test the car runs wider, more than 2 m off its line in four of the six runs, because grip saved at the rear is paid for at the front. And on a line that deliberately asks for one and a half times the available braking, the package stayed closer to the line but two of six runs stopped. That case is still open.</p>
+<p>None of this has run on the real car yet. It goes into the team's software one piece at a time, each with its own tests, a replay on logged data and a silent run on the car before it is allowed to act. The slide detection is first, and it is in review now.</p>
 </div>
 
 <nav class="pager" aria-label="More projects">

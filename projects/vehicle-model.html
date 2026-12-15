@@ -17,7 +17,7 @@
   <a class="name" href="../index.html">Elijah Perez</a>
   <ul>
     <li><a href="../index.html#projects">Projects</a></li>
-    <li><a href="../index.html#about">About</a></li>
+    <li><a href="../index.html#achievements">Achievements</a></li>
     <li><a href="../index.html#resume">Resume</a></li>
     <li><a href="../index.html#contact">Contact</a></li>
   </ul>
@@ -28,48 +28,33 @@
 <header class="page-head">
   <p class="kicker">Purdue AI Racing · state estimation</p>
   <h1>Vehicle model</h1>
-  <p class="lede">The estimator that tells every controller what the tires are doing: slip angles, slip ratios, loads and forces, per axle and per tire. A C++ package built from a MATLAB reference and checked against it on race data.</p>
-  <dl class="facts">
-    <div><dt>Status</dt><dd>A C++ package for the on-vehicle stack, validated by replaying race logs.</dd></div>
-    <div><dt>My part</dt><dd>The MATLAB reference model, the C++ package and its validation.</dd></div>
-    <div><dt>Tools</dt><dd>C++, ROS 2, MATLAB</dd></div>
-  </dl>
+  <p class="lede">The car can measure its speed, its rotation and its wheel speeds. It cannot measure the things a controller most wants to know: how much each tire is slipping, how much load it carries, and how close it is to letting go. The vehicle model works those out, 100 times a second.</p>
+  <p class="meta-line">C++ package for the on-vehicle software, checked against race logs · C++, ROS 2, MATLAB</p>
 </header>
 
 <div class="prose">
-<h2>The problem</h2>
-<p>The car measures speed, yaw rate, accelerations, wheel speeds, steering, brake pressures and suspension loads. It does not measure what the controllers need most: how much each tire is slipping, how much load it carries and how close it is to its limit.</p>
-
-<h2>How it works</h2>
-<p>One node takes seven sensor streams, filters and time-aligns them, and steps two models every 10 ms: a bicycle model that gives one value per axle, and a dual-track model that gives one value per tire.</p>
-
 <figure class="diagram">
     <div class="scroll"><a href="../assets/img/vm-overview.png" title="Open the figure at full size"><img src="../assets/img/vm-overview.png" width="1800" height="818" alt="Block diagram of the vehicle model node. Inputs on the left: odometry, IMU acceleration, steering, wheel speeds, tire loads from strain gages, brakes and powertrain. An input conditioner feeds a bicycle model and a dual-track model. Outputs on the right: bicycle state and debug, dual-track state and debug, and errors."></a></div>
-    <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>The vehicle model node: inputs, the two models and the outputs. Every output carries a flag that says whether it can be trusted.</figcaption>
+    <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>What goes in and what comes out. Two models run side by side: a simple one that treats each axle as a single tire, and a full one that tracks all four.</figcaption>
   </figure>
 
-<p>What each output is built from:</p>
-<ul>
-  <li><b>Slip angles</b> from the odometry and the steering.</li>
-  <li><b>Slip ratios</b> from the odometry and the wheel speeds. With wheel speed <math><msub><mi>v</mi><mi>w</mi></msub></math> and the tire's forward speed over the ground <math><msub><mi>v</mi><mrow><mi>x</mi><mi>t</mi></mrow></msub></math>, the node publishes two forms, one bounded between −1 and 1 and the standard slip ratio <math><mi>κ</mi></math>:</li>
-</ul>
-<div class="eq"><math display="block"><mrow><msub><mi>s</mi><mi>x</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>w</mi></msub><mo>−</mo><msub><mi>v</mi><mrow><mi>x</mi><mi>t</mi></mrow></msub></mrow><mrow><mi>max</mi><mrow><mo>(</mo><mo stretchy="false">|</mo><msub><mi>v</mi><mi>w</mi></msub><mo stretchy="false">|</mo><mo>,</mo><mspace width="0.25em"/><msub><mi>v</mi><mrow><mi>w</mi><mo>,</mo><mi mathvariant="normal">min</mi></mrow></msub><mo>)</mo></mrow></mrow></mfrac><mo>,</mo><mspace width="2em"/><mi>κ</mi><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>w</mi></msub><mo>−</mo><msub><mi>v</mi><mrow><mi>x</mi><mi>t</mi></mrow></msub></mrow><mrow><mo stretchy="false">|</mo><msub><mi>v</mi><mrow><mi>x</mi><mi>t</mi></mrow></msub><mo stretchy="false">|</mo></mrow></mfrac></mrow></math></div>
-<ul>
-  <li><b>Tire loads</b> from a load transfer model driven by the accelerations, corrected by the suspension strain gages when they are available.</li>
-  <li><b>Longitudinal forces</b> from the wheel speeds, the brakes and the powertrain. <b>Lateral forces</b> from the accelerations, the odometry and the steering.</li>
-  <li><b>Lateral velocity, observed slip and the understeer gradient</b> from the lateral forces and the loads, through the <a href="tire-models.html">tire model</a> run backwards.</li>
-</ul>
-<p>Every output has its own valid flag. If a sensor stream stops, only the outputs that depend on it go invalid, and the node keeps publishing the rest.</p>
+<h2>What it works out</h2>
+<p>Seven streams of sensor data come in. The node lines them up in time, filters them, and steps both models every 10 ms.</p>
+<p>Slip angles come from the car's motion and its steering. Slip ratios compare each wheel's speed <math><msub><mi>v</mi><mi>w</mi></msub></math> with how fast that corner of the car is really moving over the ground, <math><msub><mi>v</mi><mi>x</mi></msub></math>:</p>
+<div class="eq"><math display="block"><mrow><mi>κ</mi><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>w</mi></msub><mo>−</mo><msub><mi>v</mi><mi>x</mi></msub></mrow><mrow><mo stretchy="false">|</mo><msub><mi>v</mi><mi>x</mi></msub><mo stretchy="false">|</mo></mrow></mfrac></mrow></math></div>
+<p>The load on each tire comes from a model of how braking, cornering and downforce shift weight around the car, corrected by the strain gages in the suspension when they are available. Forces along the tire come from the wheel speeds, the brakes and the engine. Forces across the tire come from the car's accelerations.</p>
+<p>With the forces and loads known, the <a href="tire-models.html">tire model</a> is run backwards to get the slip that must be producing them. That gives the car's sideways velocity, which is one of the hardest things to measure on any car, without a dedicated sensor.</p>
+<p>Every number that comes out carries a flag that says whether it can be trusted. If one sensor drops out, only the numbers that depend on it are marked bad, and the rest keep coming.</p>
 
-<h2>Validation</h2>
-<p>The C++ node was replayed on the full log of the 2026 race and compared with the MATLAB reference sample by sample.</p>
+<h2>Checking it</h2>
+<p>I wrote the model twice: first in MATLAB, where it is easy to study, then in C++ for the car. To check that the two agree, the C++ version was fed the complete log of the 2026 race and compared with the MATLAB version sample by sample.</p>
 <ul>
-  <li>The valid flags agree 100 % of the time above 10 m/s.</li>
-  <li>The lateral velocity and understeer gradient summaries are identical to the printed digits.</li>
-  <li>The largest differences are in the forces: 108 N RMS on rear longitudinal force and about 80 N RMS on lateral force, about 3 %, from the node's sample-and-hold timing on the derivative terms.</li>
-  <li>The package has 143 tests, including each sensor stream stopping and coming back.</li>
+  <li>The trust flags agree 100 % of the time above 10 m/s.</li>
+  <li>The sideways velocity and the understeer measure come out the same to the last printed digit.</li>
+  <li>The biggest differences are in the forces, about 3 %, and come from small timing differences between the two.</li>
+  <li>The package carries 143 tests, including every sensor stream stopping and coming back.</li>
 </ul>
-<p>The <a href="stability.html">stability package</a> reads this node for everything it knows about the tires.</p>
+<p>The <a href="stability.html">stability package</a> gets everything it knows about the tires from here.</p>
 </div>
 
 <nav class="pager" aria-label="More projects">

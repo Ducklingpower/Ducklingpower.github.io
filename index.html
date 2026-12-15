@@ -17,21 +17,22 @@
   <a class="name" href="index.html">Elijah Perez</a>
   <ul>
     <li><a href="index.html#projects">Projects</a></li>
-    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#achievements">Achievements</a></li>
     <li><a href="index.html#resume">Resume</a></li>
     <li><a href="index.html#contact">Contact</a></li>
   </ul>
 </nav>
 
-<header class="intro" id="top">
+<header class="intro" id="about">
   <div class="intro-top">
     <img src="assets/img/me.webp" width="200" height="200" alt="Portrait of Elijah Perez">
     <div>
       <h1>Elijah Perez</h1>
-      <p>Vehicle dynamics and controls. PhD student in mechanical engineering at Purdue University.</p>
+      <p>Vehicle dynamics and controls</p>
     </div>
   </div>
-  <p class="lede">I build the models and controllers that let a driverless race car run at the limit of its tires. I lead vehicle dynamics and controls for Purdue AI Racing. In September 2026 our car won the Indy Autonomous Challenge time trial at Laguna Seca with a record lap of 1:27.731.</p>
+  <p class="lede">I'm a mechanical engineering PhD student at Purdue, and I lead vehicle dynamics and controls for Purdue AI Racing, where we race a driverless Indy car. Most of my work comes down to one question: how close to the limit of its tires can a car drive itself, and how does it know where that limit is?</p>
+  <p class="lede-2">In September 2026 our car won the Indy Autonomous Challenge time trial at Laguna Seca with a record lap of 1:27.731. Before Purdue I studied mechanical engineering at UC Riverside, where I ran vehicle dynamics for the Formula SAE Electric team. I also work on tire-terrain friction estimation for autonomous mining trucks.</p>
   <ul class="links">
     <li><a href="mailto:perez706@purdue.edu">perez706@purdue.edu</a></li>
     <li><a href="https://www.linkedin.com/in/avElijah">LinkedIn</a></li>
@@ -48,35 +49,17 @@
 
 <main>
 
-<section id="race">
-  <h2>The record lap</h2>
-  <p>The Indy Autonomous Challenge time trial at Laguna Seca, 3 September 2026. The car ran seven timed laps, each faster than the last, from 1:41.404 down to 1:27.731.</p>
-  <figure class="photo">
-    <video controls preload="none" poster="assets/img/video-poster.webp" width="960" height="540">
-      <source src="assets/video/laguna-seca-record-lap.mp4" type="video/mp4">
-      <a href="assets/video/laguna-seca-record-lap.mp4">Download the video (MP4, 9 MB)</a>
-    </video>
-    <figcaption>Broadcast footage of the run, with the lap times on screen (2 min 9 s). Footage: Indy Autonomous Challenge.</figcaption>
-  </figure>
-</section>
-
 <section id="projects">
   <h2>Projects</h2>
-  <p>Purdue AI Racing runs a driverless Dallara AV-24 in the Indy Autonomous Challenge. The software plans a race line and a speed profile and tracks them with a model predictive controller (MPC). My work is the layer that knows what the car and its tires can do. Each card opens a page with the method, the math and the results.</p>
-
-  <figure class="diagram">
-    <div class="scroll"><a href="assets/img/pair-stack.png" title="Open the figure at full size"><img src="assets/img/pair-stack.png" width="1800" height="792" alt="Block diagram of the driving stack. Sensors and localization feed a planner, then the MPC, then the acceleration interface, then the vehicle stability package, then the car. A vehicle model block feeds the stability package. A lap learner reads slides from the stability package and returns a speed cap to the planner."></a></div>
-    <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>The driving stack. I wrote the vehicle model, the acceleration interface, the stability package and the lap learner. The last two are tested in simulation and not yet on the car.</figcaption>
-  </figure>
+  <p>The car plans a race line and a speed for every point on it, then follows that plan with a model predictive controller. My part is everything that has to know what the car and its tires can actually do. Pick a project to see how it works and what came out of it.</p>
 
   <h3 class="group-title">Purdue AI Racing</h3>
-  <p class="group-note">2025 to present. Vehicle Dynamics and Controls Lead.</p>
   <ul class="cards">
     <li class="card">
       <img src="assets/img/thumb-stability.webp" width="800" height="450" loading="lazy" alt="">
       <div class="card-body">
         <h3><a href="projects/stability.html">Stability package</a></h3>
-        <p>Detects a slide and acts on steering, brakes and drive. In simulation it holds a corner exit where the current stack spins six times out of six.</p>
+        <p>Catches a slide before it becomes a spin. In simulation it saves a corner exit that spins today's software six times out of six.</p>
         <p class="tag">Current research · simulation</p>
       </div>
     </li>
@@ -84,7 +67,7 @@
       <img src="assets/img/thumb-lap-learner.webp" width="800" height="450" loading="lazy" alt="">
       <div class="card-body">
         <h3><a href="projects/lap-learner.html">Lap learner</a></h3>
-        <p>Learns how fast the car can go at every metre of the track, lap by lap. 1.5 s a lap faster over 20 simulated laps.</p>
+        <p>Learns the track the way a driver does, lap by lap. 1.5 s a lap faster after 20 simulated laps.</p>
         <p class="tag">Current research · simulation</p>
       </div>
     </li>
@@ -92,7 +75,7 @@
       <img src="assets/img/thumb-acceleration-interface.webp" width="800" height="450" loading="lazy" alt="">
       <div class="card-body">
         <h3><a href="projects/acceleration-interface.html">Acceleration interface</a></h3>
-        <p>Turns an acceleration request into throttle, brake pressures and gear. Speed error fell from 3.63 to 0.54 m/s RMS at the 2026 race.</p>
+        <p>Turns "accelerate this much" into throttle, brakes and gear. It ran the record lap and cut speed error from 3.63 to 0.54 m/s.</p>
         <p class="tag">On the car at the 2026 race</p>
       </div>
     </li>
@@ -108,15 +91,15 @@
       <img src="assets/img/thumb-tire-models.webp" width="800" height="450" loading="lazy" alt="">
       <div class="card-body">
         <h3><a href="projects/tire-models.html">Tire models from track data</a></h3>
-        <p>A brush tire model fitted to 35,167 samples of race data. Force error 503 N at the front on laps it never saw, against 660 N before.</p>
-        <p class="tag">Used by the estimator and the MPC</p>
+        <p>A tire model fitted to 35,167 moments of real racing. On laps it never saw, its error is 503 N at the front against 660 N for the old model.</p>
+        <p class="tag">Used by the estimator and the controller</p>
       </div>
     </li>
     <li class="card">
       <img src="assets/img/thumb-vehicle-model.webp" width="800" height="450" loading="lazy" alt="">
       <div class="card-body">
         <h3><a href="projects/vehicle-model.html">Vehicle model</a></h3>
-        <p>The estimator that gives every controller its slip angles, tire loads and forces. A C++ package checked against its MATLAB reference.</p>
+        <p>Works out what no sensor measures: how much each tire is slipping, what load it carries and how close it is to letting go.</p>
         <p class="tag">State estimation · C++, ROS 2</p>
       </div>
     </li>
@@ -124,20 +107,19 @@
       <img src="assets/img/thumb-simulator.webp" width="800" height="450" loading="lazy" alt="">
       <div class="card-body">
         <h3><a href="projects/simulator.html">A simulator that drives like the car</a></h3>
-        <p>The team's simulator tuned against race logs until the same software laps within 0.9 s of the real car.</p>
+        <p>The team's simulator, tuned against race data until the same software laps within 0.9 s of the real car.</p>
         <p class="tag">Simulation tooling</p>
       </div>
     </li>
   </ul>
 
-  <h3 class="group-title">Earlier work</h3>
-  <p class="group-note">UC Riverside, 2022 to 2025.</p>
+  <h3 class="group-title">Earlier work, UC Riverside</h3>
   <ul class="cards">
     <li class="card">
       <img src="assets/img/thumb-capstone.webp" width="800" height="450" loading="lazy" alt="">
       <div class="card-body">
         <h3><a href="projects/capstone.html">Energy-harvesting semi-active suspension</a></h3>
-        <p>A bench quarter-car rig with a skyhook-controlled variable damper and a linear generator.</p>
+        <p>A bench suspension rig with a skyhook-controlled damper that charges itself from the bumps.</p>
         <p class="tag">UC Riverside senior design · 2025</p>
       </div>
     </li>
@@ -145,24 +127,30 @@
       <img src="assets/img/thumb-ride-model.webp" width="800" height="450" loading="lazy" alt="">
       <div class="card-body">
         <h3><a href="projects/ride-model.html">Seven-degree-of-freedom ride model</a></h3>
-        <p>A full-car ride model derived from first principles: matrices, modes and frequency response.</p>
+        <p>A full-car ride model built from scratch: seven equations, and the frequencies the car wants to move at.</p>
         <p class="tag">Highlander Racing · UC Riverside</p>
       </div>
     </li>
   </ul>
 </section>
 
-<section id="about">
-  <h2>About</h2>
-  <p>I am a PhD student in mechanical engineering at Purdue University, working on vehicle dynamics and controls, and a research assistant on tire-terrain friction estimation for autonomous mining trucks. At Purdue AI Racing I lead vehicle dynamics and controls.</p>
-  <p>Before Purdue I studied mechanical engineering at UC Riverside, where I led vehicle dynamics for Highlander Racing, the Formula SAE Electric team.</p>
+<section id="achievements">
+  <h2>Achievements</h2>
+  <p><b>First place and lap record, Indy Autonomous Challenge time trial, Laguna Seca, 3 September 2026.</b> The car ran seven timed laps with nobody on board, each one faster than the last, from 1:41.404 down to 1:27.731.</p>
+  <figure class="photo">
+    <video controls preload="none" poster="assets/img/video-poster.webp" width="960" height="540">
+      <source src="assets/video/laguna-seca-record-lap.mp4" type="video/mp4">
+      <a href="assets/video/laguna-seca-record-lap.mp4">Download the video (MP4, 9 MB)</a>
+    </video>
+    <figcaption>Race day footage of the run, with the lap times on screen. Footage: Indy Autonomous Challenge.</figcaption>
+  </figure>
   <div class="gallery">
     <img src="assets/img/about-1.webp" width="1200" height="800" loading="lazy" alt="Three team members in black team jackets holding a first place time trials trophy in front of the Laguna Seca podium backdrop.">
     <img src="assets/img/about-2.webp" width="1200" height="800" loading="lazy" alt="Two team members sitting on the pit wall with the race car behind them.">
     <img src="assets/img/about-3.webp" width="1200" height="800" loading="lazy" alt="Six people standing behind the race car, two of them holding trophies.">
     <img src="assets/img/about-4.webp" width="1200" height="800" loading="lazy" alt="Four team members standing next to the race car outside a pit garage.">
   </div>
-  <p class="gallery-caption">With the Purdue AI Racing team at Laguna Seca, September 2026.</p>
+  <p class="gallery-caption">With the Purdue AI Racing team at Laguna Seca.</p>
 </section>
 
 <section id="resume">

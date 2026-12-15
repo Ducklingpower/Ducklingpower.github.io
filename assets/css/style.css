@@ -64,7 +64,7 @@ h4 { font-size: 1.02rem; margin: 2rem 0 0.8rem; }
 .intro-top { display: flex; align-items: center; gap: 1.3rem; margin-bottom: 1.2rem; }
 .intro-top img { width: 88px; height: 88px; border-radius: 50%; border: 1px solid var(--line); flex: none; }
 .intro-top h1 { margin: 0 0 0.25rem; }
-.intro-top p { margin: 0; color: var(--ink-2); font-size: 1.08rem; line-height: 1.45; }
+.intro-top p { margin: 0; color: var(--ink-2); font-size: 1.12rem; line-height: 1.45; }
 .lede { font-size: 1.16rem; max-width: var(--measure); margin: 0 0 1.3rem; }
 .links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; list-style: none; padding: 0; margin: 0 0 2.4rem; }
 .links a { font-weight: 700; }
@@ -97,6 +97,7 @@ figure { margin: 1.7rem 0 1.8rem; }
 figure img { display: block; width: 100%; height: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
 figure.chart img, figure.diagram img { padding: 0.85rem 0.7rem 0.6rem; }
 figure.small { max-width: 34rem; }
+figure.medium { max-width: 40rem; }
 figure .scroll { overflow-x: auto; border-radius: 6px; }
 figcaption { max-width: var(--measure); margin-top: 0.7rem; color: var(--ink-2); font-size: 0.9rem; line-height: 1.5; }
 figure a { display: block; }
@@ -115,7 +116,9 @@ video { display: block; width: 100%; height: auto; border-radius: 6px; border: 1
 .page-head { padding: 1.6rem 0 0; }
 .kicker { margin: 0 0 0.5rem; color: var(--ink-2); font-size: 0.93rem; }
 .page-head h1 { font-size: 2.2rem; }
-.page-head .lede { margin-bottom: 1.5rem; }
+.page-head .lede { margin-bottom: 0.9rem; }
+.meta-line { color: var(--ink-2); font-size: 0.93rem; margin: 0 0 0.4rem; }
+.lede-2 { max-width: var(--measure); margin: 0 0 1.3rem; }
 
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 0 0 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .facts > div { padding: 0.8rem 1.05rem 0.85rem; border-left: 1px solid var(--line); }
@@ -123,8 +126,9 @@ video { display: block; width: 100%; height: auto; border-radius: 6px; border: 1
 .facts dt { color: var(--ink-2); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 0.2rem; }
 .facts dd { margin: 0; font-size: 0.95rem; line-height: 1.45; }
 
-.prose h2 { font-size: 1.42rem; margin: 2.9rem 0 0.9rem; }
-.prose h3 { margin: 1.9rem 0 0.5rem; font-size: 1.08rem; }
+.prose h2 { font-size: 1.42rem; margin: 2.7rem 0 0.8rem; }
+.prose > figure:first-child { margin-top: 1.4rem; }
+.prose h3 { margin: 1.7rem 0 0.4rem; font-size: 1.1rem; }
 .prose ul, .prose ol { padding-left: 1.25rem; margin: 0 0 1.05rem; }
 .prose li { margin-bottom: 0.35rem; }
 

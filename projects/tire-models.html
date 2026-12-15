@@ -17,7 +17,7 @@
   <a class="name" href="../index.html">Elijah Perez</a>
   <ul>
     <li><a href="../index.html#projects">Projects</a></li>
-    <li><a href="../index.html#about">About</a></li>
+    <li><a href="../index.html#achievements">Achievements</a></li>
     <li><a href="../index.html#resume">Resume</a></li>
     <li><a href="../index.html#contact">Contact</a></li>
   </ul>
@@ -28,54 +28,32 @@
 <header class="page-head">
   <p class="kicker">Purdue AI Racing · estimation and control</p>
   <h1>Tire models from track data</h1>
-  <p class="lede">A brush tire model fitted directly to race data, with friction and stiffness that change with load. On laps it never saw it predicts axle lateral force to 503 N at the front and 531 N at the rear, against 660 and 654 N for the model it replaced.</p>
-  <dl class="facts">
-    <div><dt>Status</dt><dd>In use by the vehicle model and the MPC.</dd></div>
-    <div><dt>My part</dt><dd>The data pipeline, the model, the fit and the validation.</dd></div>
-    <div><dt>Tools</dt><dd>MATLAB, Python</dd></div>
-  </dl>
+  <p class="lede">Everything the car knows about its own limits rests on a model of its tires. A tire model from a test rig does not necessarily describe the tire on the car, on a real track, so I fitted one to what the car actually did in two races.</p>
+  <p class="meta-line">Used by the vehicle model and the controller · MATLAB, Python</p>
 </header>
 
 <div class="prose">
-<h2>The problem</h2>
-<p>Every estimate and every limit on the car rests on a tire model. A model measured on a test rig does not necessarily describe the tire on the car, on a real track, at race loads.</p>
-
-<h2>The data</h2>
-<p>The fit uses 35,167 samples of near-steady cornering from the 2025 and 2026 Laguna Seca races. Nothing is measured at the tire, so each quantity is reconstructed:</p>
-<ul>
-  <li><b>Axle lateral force</b> from the measured accelerations and the yaw moment balance.</li>
-  <li><b>Slip angle</b> from the lateral velocity of the localization.</li>
-  <li><b>Tire load</b> from an observer that blends a load transfer model with the suspension strain gages.</li>
-</ul>
-
-<h2>The model</h2>
-<p>A Fiala brush model. Its two parameters, peak friction <math><mi>μ</mi></math> and initial stiffness <math><mi>K</mi></math>, both follow a power law in the tire load <math><msub><mi>F</mi><mi>z</mi></msub></math>:</p>
-<div class="eq"><math display="block"><mrow><mi>μ</mi><mo stretchy="false">(</mo><msub><mi>F</mi><mi>z</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>μ</mi><mn>0</mn></msub><msup><mrow><mo>(</mo><mfrac><msub><mi>F</mi><mi>z</mi></msub><msub><mi>F</mi><mrow><mi>z</mi><mn>0</mn></mrow></msub></mfrac><mo>)</mo></mrow><mi>q</mi></msup><mo>,</mo><mspace width="2em"/><mi>K</mi><mo stretchy="false">(</mo><msub><mi>F</mi><mi>z</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>K</mi><mn>0</mn></msub><msup><mrow><mo>(</mo><mfrac><msub><mi>F</mi><mi>z</mi></msub><msub><mi>F</mi><mrow><mi>z</mi><mn>0</mn></mrow></msub></mfrac><mo>)</mo></mrow><mi>p</mi></msup></mrow></math></div>
-<p>With the slip <math><mrow><mi>t</mi><mo>=</mo><mi>tan</mi><mspace width="0.167em"/><mi>α</mi></mrow></math> for lateral force (or the slip ratio for longitudinal force), the force rises along a cubic until the whole contact patch slides:</p>
-<div class="eq"><math display="block"><mrow><mi>F</mi><mo>=</mo><mrow><mo>{</mo><mtable><mtr><mtd style="text-align:left;padding-right:1.2em"><mi>K</mi><mi>t</mi><mo>−</mo><mfrac><msup><mi>K</mi><mn>2</mn></msup><mrow><mn>3</mn><mspace width="0.167em"/><mi>μ</mi><msub><mi>F</mi><mi>z</mi></msub></mrow></mfrac><mspace width="0.167em"/><mo stretchy="false">|</mo><mi>t</mi><mo stretchy="false">|</mo><mspace width="0.167em"/><mi>t</mi><mo>+</mo><mfrac><msup><mi>K</mi><mn>3</mn></msup><mrow><mn>27</mn><mspace width="0.167em"/><msup><mi>μ</mi><mn>2</mn></msup><msubsup><mi>F</mi><mi>z</mi><mn>2</mn></msubsup></mrow></mfrac><mspace width="0.167em"/><msup><mi>t</mi><mn>3</mn></msup></mtd><mtd style="text-align:left"><mo stretchy="false">|</mo><mi>t</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mfrac><mrow><mn>3</mn><mspace width="0.167em"/><mi>μ</mi><msub><mi>F</mi><mi>z</mi></msub></mrow><mi>K</mi></mfrac></mtd></mtr><mtr><mtd style="text-align:left;padding-right:1.2em"><mi>μ</mi><msub><mi>F</mi><mi>z</mi></msub><mspace width="0.167em"/><mi mathvariant="normal">sign</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mtd><mtd style="text-align:left"><mtext>beyond that</mtext></mtd></mtr></mtable></mrow></mrow></math></div>
-<p>Peak friction comes from the upper envelope of the data. The stiffness is fitted by least squares on force error and on slip error together, because the estimator on the car runs the model backwards, from force to slip.</p>
-
 <figure class="chart">
     <picture>
-      <source media="(max-width: 600px)" srcset="../assets/img/pair-tire-fit-narrow.png" width="879" height="1446">
-      <img src="../assets/img/pair-tire-fit.png" width="1779" height="792" alt="Two charts of axle lateral force in kilonewtons against axle slip angle in degrees, for the front and the rear axle. In each, three model curves for three axle loads rise and level off, with measured points close to each curve.">
+      <source media="(max-width: 600px)" srcset="../assets/img/pair-tire-fit-narrow.png" width="1087" height="1501">
+      <img src="../assets/img/pair-tire-fit.png" width="1933" height="800" alt="Two charts of axle lateral force in kilonewtons against axle slip angle in degrees, for the front and the rear axle. In each, three model curves for three axle loads rise and level off, with measured points close to each curve.">
     </picture>
-    <figcaption>The model against measured axle force from the 2025 and 2026 races, in three bands of axle load. Points are medians of 0.25° bins; bars span the middle 50 % of the samples.</figcaption>
+    <figcaption>The model (lines) against what the car measured in the 2025 and 2026 races (dots), at three axle loads. Each dot is the middle of many samples; the bars show their spread.</figcaption>
   </figure>
 
-<h2>Results</h2>
-<div class="table-wrap">
-<table class="results">
-  <thead><tr><th>Axle lateral force error, RMS</th><th class="num">Front</th><th class="num">Rear</th></tr></thead>
-  <tbody>
-    <tr><td>Brush model, on the fit data</td><td class="num">596 N</td><td class="num">605 N</td></tr>
-    <tr><td>Brush model, on six Laguna Seca logs it never saw</td><td class="num">503 N</td><td class="num">531 N</td></tr>
-    <tr><td>Previous Pacejka model, same six logs</td><td class="num">660 N</td><td class="num">654 N</td></tr>
-  </tbody>
-</table>
-</div>
-<p>The longitudinal fit has separate braking and throttle curves. At the same load the rear tire levels off about 35 % higher on throttle than on braking. Whether that is the tire or the brake balance is still an open question.</p>
-<p>The same model feeds the <a href="vehicle-model.html">vehicle model</a> and the MPC.</p>
+<h2>Getting tire data out of a race</h2>
+<p>Nothing on the car measures tire force directly, so each piece has to be worked out. The side force on each axle comes from the measured accelerations and the car's rotation. The slip angle, how far the tire points away from where it is going, comes from the car's sideways velocity. The load on each tire comes from a model of load transfer, corrected by strain gages in the suspension. From the 2025 and 2026 Laguna Seca races that gave 35,167 moments of steady cornering to fit to.</p>
+
+<h2>The model</h2>
+<p>I used a brush model, which treats the contact patch as a row of bristles that bend until they slide. It needs only two numbers, the peak friction <math><mi>μ</mi></math> and the stiffness <math><mi>K</mi></math>, and both change with the load on the tire:</p>
+<div class="eq"><math display="block"><mrow><mi>μ</mi><mo>=</mo><msub><mi>μ</mi><mn>0</mn></msub><msup><mrow><mo>(</mo><mfrac><msub><mi>F</mi><mi>z</mi></msub><msub><mi>F</mi><mrow><mi>z</mi><mn>0</mn></mrow></msub></mfrac><mo>)</mo></mrow><mi>q</mi></msup><mo>,</mo><mspace width="2em"/><mi>K</mi><mo>=</mo><msub><mi>K</mi><mn>0</mn></msub><msup><mrow><mo>(</mo><mfrac><msub><mi>F</mi><mi>z</mi></msub><msub><mi>F</mi><mrow><mi>z</mi><mn>0</mn></mrow></msub></mfrac><mo>)</mo></mrow><mi>p</mi></msup></mrow></math></div>
+<p>The force then rises with slip <math><mi>t</mi></math> along a curve until the whole patch is sliding, and stays at the friction limit after that:</p>
+<div class="eq"><math display="block"><mrow><mi>F</mi><mo>=</mo><mrow><mo>{</mo><mtable><mtr><mtd style="text-align:left;padding-right:1.2em"><mi>K</mi><mi>t</mi><mo>−</mo><mfrac><msup><mi>K</mi><mn>2</mn></msup><mrow><mn>3</mn><mspace width="0.167em"/><mi>μ</mi><msub><mi>F</mi><mi>z</mi></msub></mrow></mfrac><mspace width="0.167em"/><mo stretchy="false">|</mo><mi>t</mi><mo stretchy="false">|</mo><mspace width="0.167em"/><mi>t</mi><mo>+</mo><mfrac><msup><mi>K</mi><mn>3</mn></msup><mrow><mn>27</mn><mspace width="0.167em"/><msup><mi>μ</mi><mn>2</mn></msup><msubsup><mi>F</mi><mi>z</mi><mn>2</mn></msubsup></mrow></mfrac><mspace width="0.167em"/><msup><mi>t</mi><mn>3</mn></msup></mtd><mtd style="text-align:left"><mtext>while part of the patch grips</mtext></mtd></mtr><mtr><mtd style="text-align:left;padding-right:1.2em"><mi>μ</mi><msub><mi>F</mi><mi>z</mi></msub></mtd><mtd style="text-align:left"><mtext>once it all slides</mtext></mtd></mtr></mtable></mrow></mrow></math></div>
+<p>One detail mattered. The car uses this model backwards, going from a force it has measured to the slip that must have caused it. So I fitted the stiffness to be right in both directions, on force error and on slip error together.</p>
+
+<h2>How good is it</h2>
+<p>The fair test is data the fit never saw. On six other Laguna Seca logs the model predicts axle side force to within 503 N at the front and 531 N at the rear, against 660 and 654 N for the model it replaced.</p>
+<p>The same fit along the tire, for braking and for throttle, turned up something I did not expect. At the same load the rear tire holds about 35 % more on throttle than on braking. Whether that is the tire itself or the brake balance is still an open question.</p>
 </div>
 
 <nav class="pager" aria-label="More projects">

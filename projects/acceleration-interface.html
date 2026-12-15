@@ -17,7 +17,7 @@
   <a class="name" href="../index.html">Elijah Perez</a>
   <ul>
     <li><a href="../index.html#projects">Projects</a></li>
-    <li><a href="../index.html#about">About</a></li>
+    <li><a href="../index.html#achievements">Achievements</a></li>
     <li><a href="../index.html#resume">Resume</a></li>
     <li><a href="../index.html#contact">Contact</a></li>
   </ul>
@@ -28,52 +28,62 @@
 <header class="page-head">
   <p class="kicker">Purdue AI Racing · on the car at the 2026 race</p>
   <h1>Acceleration interface</h1>
-  <p class="lede">The low-level longitudinal controller. It turns one requested acceleration into a throttle position, two brake pressures and a gear, using models of the engine, the brakes and the drag instead of feedback loops.</p>
-  <dl class="facts">
-    <div><dt>Status</dt><dd>On the car. It ran the 2026 Laguna Seca time trial.</dd></div>
-    <div><dt>My part</dt><dd>The package: design and C++ implementation.</dd></div>
-    <div><dt>Tools</dt><dd>C++, ROS 2, MATLAB</dd></div>
-  </dl>
+  <p class="lede">The controllers on our car think in accelerations: speed up this much, slow down this much. The car only understands a throttle position, two brake pressures and a gear. The acceleration interface is the translator between the two, and it ran the record lap.</p>
+  <p class="meta-line">On the car since the 2026 Laguna Seca race · C++, ROS 2, MATLAB</p>
 </header>
 
 <div class="prose">
-<h2>The problem</h2>
-<p>The car's controllers decide how hard to accelerate or brake. Something has to turn that request into a throttle position, a front and a rear brake pressure, and a gear. Before this work, separate PID loops did that job.</p>
+<h2>From an acceleration to a force</h2>
+<p>Before this, separate PID loops pushed the throttle and brakes around until the speed came out right. I replaced them with a model. Every 10 ms the interface takes the acceleration it is asked for and works out the force the tires need to make, adding the aerodynamic drag so the controller above does not have to think about it:</p>
+<div class="eq"><math display="block"><mrow><mi>F</mi><mo>=</mo><mi>m</mi><mspace width="0.167em"/><mi>a</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mspace width="0.167em"/><mi>ρ</mi><mspace width="0.167em"/><msub><mi>C</mi><mi>d</mi></msub><mi>A</mi><mspace width="0.167em"/><msup><mi>v</mi><mn>2</mn></msup></mrow></math></div>
+<p>If the force is positive the engine has to make it. If it is negative the brakes do. Either way the interface looks the answer up in a map of the real hardware.</p>
 
-<h2>How it works</h2>
-<p>The interface runs at 100 Hz and works from a force balance. A requested acceleration <math><msub><mi>a</mi><mi mathvariant="normal">des</mi></msub></math> becomes a force at the wheels, with the aerodynamic drag added so the controller in front does not have to know about it:</p>
-<div class="eq"><math display="block"><mrow><mi>F</mi><mo>=</mo><mi>m</mi><mspace width="0.167em"/><msub><mi>a</mi><mi mathvariant="normal">des</mi></msub><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mspace width="0.167em"/><mi>ρ</mi><mspace width="0.167em"/><msub><mi>C</mi><mi>d</mi></msub><mi>A</mi><mspace width="0.167em"/><msup><mi>v</mi><mn>2</mn></msup></mrow></math></div>
-<ul>
-  <li><b>Driving, <math><mrow><mi>F</mi><mo>&gt;</mo><mn>0</mn></mrow></math>.</b> The force becomes an engine torque through the gear ratio, the final drive and the driveline efficiency. The engine map for the current boost level, read at the current engine speed, turns the torque into a throttle position.</li>
-  <li><b>Braking, <math><mrow><mi>F</mi><mo>&lt;</mo><mn>0</mn></mrow></math>.</b> Engine braking is subtracted first. The rest is split between the axles by a brake bias map that depends on speed and on the deceleration asked, and a hydraulic model turns each axle's torque into a pressure.</li>
-  <li><b>Gear.</b> The interface picks the gear that makes the most power at the current road speed, and uses the planned speed and curvature ahead to time the shift.</li>
-  <li><b>Anti-lock.</b> If an axle's slip ratio passes a threshold, its pressure is clamped.</li>
-</ul>
+<h2>Throttle: reading the engine map backwards</h2>
+<p>The engine map says how much torque the engine makes at every engine speed and throttle position. The interface needs the reverse: given the torque I want and the engine speed I have, what throttle do I ask for? So it turns the wheel force into an engine torque through the gear ratio, and reads the map backwards.</p>
 
-<h2>Result</h2>
-<p>At the 2026 race the same 1.8 km of track was driven both ways on the same race line at the same speed scale: first with the old velocity PID in front of the interface, then with the team's MPC sending an acceleration feedforward through it.</p>
+<figure class="photo medium">
+    <picture>
+      <source media="(max-width: 600px)" srcset="../assets/img/ai-engine-map-narrow.webp" width="857" height="845">
+      <img src="../assets/img/ai-engine-map.webp" width="1210" height="1210" alt="Three-dimensional surface of engine torque against engine speed and throttle position. Torque rises with throttle and peaks at high engine speed, where a red line traces the full-throttle torque curve.">
+    </picture>
+    <figcaption>The engine map at full boost. The interface finds the throttle that gives the torque it needs at the current engine speed.</figcaption>
+  </figure>
+
+<h2>Gears: follow the power</h2>
+<p>The fastest way down a straight is to always be in the gear that puts the most power to the road. Each gear's power curve is the same curve stretched over a different range of road speed. The interface shifts up at the speed where the next gear's curve crosses above the current one, and it uses the planned speed and curvature ahead to time the shift.</p>
 
 <figure class="chart">
     <picture>
-      <source media="(max-width: 600px)" srcset="../assets/img/pair-tracking-narrow.png" width="899" height="838">
-      <img src="../assets/img/pair-tracking.png" width="1800" height="443" alt="Two bar charts. Speed error, RMS: velocity PID 3.63 metres per second, MPC with acceleration feedforward 0.54 metres per second. Acceleration error, RMS: 2.76 against 0.92 metres per second squared.">
+      <source media="(max-width: 600px)" srcset="../assets/img/ai-gear-shift-narrow.png" width="1227" height="841">
+      <img src="../assets/img/ai-gear-shift.png" width="1782" height="941" loading="lazy" alt="Engine power against road speed. Six gray curves, one per gear, each rising to about 330 kilowatts. A red line follows the highest available power, stepping from gear to gear at five marked upshift points.">
     </picture>
-    <figcaption>Tracking error over the same 1.8 km of track at the 2026 race. Both controllers send their request through the acceleration interface.</figcaption>
+    <figcaption>Power in each gear against road speed. The red line is what the interface uses: it shifts up where the next gear makes more power.</figcaption>
   </figure>
 
-<div class="table-wrap">
-<table class="results">
-  <thead><tr><th>Same line, same section, same speed scale</th><th class="num">Velocity PID</th><th class="num">MPC + feedforward</th></tr></thead>
-  <tbody>
-    <tr><td>Speed error, RMS</td><td class="num">3.63 m/s</td><td class="num">0.54 m/s</td></tr>
-    <tr><td>Speed error, largest</td><td class="num">8.3 m/s</td><td class="num">3.0 m/s</td></tr>
-    <tr><td>Acceleration error against the plan, RMS</td><td class="num">2.76 m/s²</td><td class="num">0.92 m/s²</td></tr>
-  </tbody>
-</table>
-</div>
+<h2>Brakes: how much goes to the front</h2>
+<p>Under braking the car's weight moves forward, and the faster it is going, the more its wings push it into the track. Both change how much each axle can brake before it locks. I computed the front share for every speed and deceleration from the tire limits and the load on each axle, and stored it as a map. The interface reads the map and a model of the hydraulics turns each axle's share into a pressure.</p>
 
-<p>The interface delivers what it is asked either way. The difference is what it is asked: the PID's speed trace lagged the plan by about a second into every braking zone, while the feedforward asks for the plan's own acceleration on time.</p>
-<p>On the fastest lap, 87.7 s, the interface held full throttle for 46 % of the lap. What the car still lacked on the straights was engine power, not tracking.</p>
+<figure class="photo medium">
+    <picture>
+      <source media="(max-width: 600px)" srcset="../assets/img/ai-brake-bias-narrow.webp" width="865" height="864">
+      <img src="../assets/img/ai-brake-bias.webp" width="1210" height="1210" loading="lazy" alt="Three-dimensional surface of the front share of braking against speed and requested deceleration, rising from about 42 percent to about 56 percent. A red region marks requests beyond what the tires can give, and a gray region marks where aerodynamic drag alone is enough.">
+    </picture>
+    <figcaption>The brake bias map. The front axle takes more of the braking at higher speed and under harder braking.</figcaption>
+  </figure>
+
+<h2>Did it work?</h2>
+<p>At the 2026 race the same 1.8 km of track was driven twice on the same line at the same pace: first with the old speed controller sending its requests through the interface, then with the team's model predictive controller doing the same.</p>
+
+<figure class="chart">
+    <picture>
+      <source media="(max-width: 600px)" srcset="../assets/img/pair-tracking-narrow.png" width="951" height="1007">
+      <img src="../assets/img/pair-tracking.png" width="1844" height="521" loading="lazy" alt="Two bar charts. Speed error, RMS: velocity PID 3.63 meters per second, MPC with acceleration feedforward 0.54 meters per second. Acceleration error, RMS: 2.76 against 0.92 meters per second squared.">
+    </picture>
+    <figcaption>Tracking error over the same stretch of track at the 2026 race, before and after.</figcaption>
+  </figure>
+
+<p>Speed error fell from 3.63 to 0.54 m/s. The interface delivers what it is asked either way. The difference is what it is asked: the old controller could only react to a speed error, so it ran about a second late into every braking zone, while the new one asks for the plan's own acceleration on time.</p>
+<p>On the fastest lap of the race, 87.7 s, the interface held full throttle for 46 % of the lap. What the car still lacked on the straights was engine power, not control.</p>
 </div>
 
 <nav class="pager" aria-label="More projects">
