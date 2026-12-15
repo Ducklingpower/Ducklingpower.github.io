@@ -88,6 +88,9 @@ section > p, .prose > p, .prose > ul, .prose > ol { max-width: var(--measure); }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; position: relative; display: flex; flex-direction: column; }
 .card:hover, .card:focus-within { border-color: #b6c6dd; box-shadow: 0 2px 10px rgba(26, 95, 180, 0.08); }
 .card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1px solid var(--line); background: #fff; }
+.card video.card-anim { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: #fff; }
+.card.has-anim img { display: none; }          /* the still: shown instead of the animation in print and with reduced motion */
+@media (prefers-reduced-motion: reduce) { .card video.card-anim { display: none; } .card.has-anim img { display: block; } }
 .card-body { padding: 0.95rem 1.1rem 1.1rem; display: flex; flex-direction: column; flex: 1; }
 .card h3 { font-size: 1.12rem; margin: 0 0 0.35rem; }
 .card h3 a { color: var(--ink); text-decoration: none; }
@@ -214,6 +217,7 @@ footer { margin-top: 5rem; padding: 1.6rem 0 2.6rem; border-top: 1px solid var(-
 @media print {
   .nav ul, .button, .pager, video { display: none; }
   .nav { position: static; box-shadow: none; clip-path: none; }
+  .card.has-anim img { display: block; }
   figure img.print-only { display: block; }
   body { background: #fff; }
 }
