@@ -46,17 +46,27 @@
 <p>To get there I ran the simulator and the car's full software without a window, several copies at a time, working through lists of settings. I changed the simulator's tires, its actuators, its driveline and where its sensors sit, and scored every change over whole laps against the 2026 race logs: slip angles, how much the body slides, and how far the car is from its line.</p>
 
 <h2>How close it gets</h2>
-<p>The check at the end was the race itself. The seven timed laps of the 2026 time trial were driven again in the simulator.</p>
+<p>The check at the end was the race itself. The seven timed laps of the 2026 time trial were driven again in the simulator, on the same race line and at the same speed setting as the real car on each lap.</p>
 
 <figure class="chart">
     <picture>
-      <source media="(max-width: 600px)" srcset="../assets/img/pair-sim-vs-real-narrow.png" width="902" height="1311">
-      <img src="../assets/img/pair-sim-vs-real.png" width="1782" height="681" loading="lazy" alt="Two line charts over race laps 1 to 7 comparing the real car and the simulator. Lap time falls from about 101 to 88 seconds in both, the simulator 0.2 to 0.9 seconds slower. Path error rises from about 0.13 to 0.29 meters for the real car and from 0.17 to 0.24 meters for the simulator.">
+      <source media="(max-width: 600px)" srcset="../assets/img/pair-sim-vs-real-narrow.png" width="902" height="779">
+      <img src="../assets/img/pair-sim-vs-real.png" width="1782" height="819" loading="lazy" alt="Lap time over race laps 1 to 7 for the real car and the simulator. Both fall from about 101 seconds to about 88 seconds, with the simulator 0.2 to 0.9 seconds slower on every lap.">
     </picture>
     <figcaption>The seven laps of the 2026 race, real car against simulator (the average of three runs).</figcaption>
   </figure>
 
-<p>Lap times come out 0.2 to 0.9 s slower than the real car's. The steering and the car's rotation follow the real laps almost exactly, with a correlation of 0.98 to 0.99. And the simulated car strays from its line by nearly the same amount as the real one: the gap between the two fell from 0.196 m with the original simulator to 0.105 m on one race line, and from 0.230 m to 0.150 m on the other.</p>
+<p>Lap times come out 0.2 to 0.9 s slower than the real car's. A lap time can hide a lot, though, so here is one whole lap, the real car and the simulator laid on top of each other. It is the record lap.</p>
+
+<figure class="chart">
+    <picture>
+      <source media="(max-width: 600px)" srcset="../assets/img/pair-sim-lap-narrow.png" width="900" height="1581">
+      <img src="../assets/img/pair-sim-lap.png" width="1781" height="1457" loading="lazy" alt="Three charts against distance along the record lap, the real car in black and the simulator in blue, with the eleven turns marked. Top, lateral acceleration: the two lines lie on top of each other, peaking near 20 meters per second squared in the fast corners. Middle, steering wheel angle: again nearly identical, up to about 160 degrees in the last hairpin. Bottom, distance from the race line: both stay within about one meter and rise and fall at the same places, with gaps of a few tenths of a meter.">
+    </picture>
+    <figcaption>The record lap, real car against simulator. Top: how hard the car corners. Middle: the steering the software asked for. Bottom: how far the car ran from its race line. The simulator line is one of three runs, and the faint band behind it is the spread of all three. Acceleration is filtered at 5 Hz.</figcaption>
+  </figure>
+
+<p>The simulated car corners as hard as the real one, in the same places, and the software has to steer it the same way to get there. Over this lap the lateral acceleration and the steering match the real car with a correlation of 0.99. The last few tenths of a meter of tracking error are the hardest thing to reproduce, and there the simulator still follows the real car's pattern corner by corner: 0.24 m RMS against 0.29 m for the real car. Against the original simulator, the gap between the two fell from 0.196 m to 0.105 m on one race line, and from 0.230 m to 0.150 m on the other.</p>
 </div>
 
 <nav class="pager" aria-label="More projects">
