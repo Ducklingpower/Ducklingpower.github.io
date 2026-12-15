@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tire models from track data | Elijah Perez</title>
+<meta name="description" content="A load-dependent brush tire model fitted to race data from an autonomous race car and validated on independent laps.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a5fb4'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-size='15' font-weight='700' text-anchor='middle' fill='white'%3EEP%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/lato-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/lato-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<nav class="nav" aria-label="Site">
+  <a class="name" href="../index.html">Elijah Perez</a>
+  <ul>
+    <li><a href="../index.html#projects">Projects</a></li>
+    <li><a href="../index.html#about">About</a></li>
+    <li><a href="../index.html#resume">Resume</a></li>
+    <li><a href="../index.html#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+<p class="crumb"><a href="../index.html#projects">← All projects</a></p>
+<header class="page-head">
+  <p class="kicker">Purdue AI Racing · estimation and control</p>
+  <h1>Tire models from track data</h1>
+  <p class="lede">A brush tire model fitted directly to race data, with friction and stiffness that change with load. On laps it never saw it predicts axle lateral force to 503 N at the front and 531 N at the rear, against 660 and 654 N for the model it replaced.</p>
+  <dl class="facts">
+    <div><dt>Status</dt><dd>In use by the vehicle model and the MPC.</dd></div>
+    <div><dt>My part</dt><dd>The data pipeline, the model, the fit and the validation.</dd></div>
+    <div><dt>Tools</dt><dd>MATLAB, Python</dd></div>
+  </dl>
+</header>
+
+<div class="prose">
+<h2>The problem</h2>
+<p>Every estimate and every limit on the car rests on a tire model. A model measured on a test rig does not necessarily describe the tire on the car, on a real track, at race loads.</p>
+
+<h2>The data</h2>
+<p>The fit uses 35,167 samples of near-steady cornering from the 2025 and 2026 Laguna Seca races. Nothing is measured at the tire, so each quantity is reconstructed:</p>
+<ul>
+  <li><b>Axle lateral force</b> from the measured accelerations and the yaw moment balance.</li>
+  <li><b>Slip angle</b> from the lateral velocity of the localization.</li>
+  <li><b>Tire load</b> from an observer that blends a load transfer model with the suspension strain gages.</li>
+</ul>
+
+<h2>The model</h2>
+<p>A Fiala brush model. Its two parameters, peak friction <math><mi>μ</mi></math> and initial stiffness <math><mi>K</mi></math>, both follow a power law in the tire load <math><msub><mi>F</mi><mi>z</mi></msub></math>:</p>
+<div class="eq"><math display="block"><mrow><mi>μ</mi><mo stretchy="false">(</mo><msub><mi>F</mi><mi>z</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>μ</mi><mn>0</mn></msub><msup><mrow><mo>(</mo><mfrac><msub><mi>F</mi><mi>z</mi></msub><msub><mi>F</mi><mrow><mi>z</mi><mn>0</mn></mrow></msub></mfrac><mo>)</mo></mrow><mi>q</mi></msup><mo>,</mo><mspace width="2em"/><mi>K</mi><mo stretchy="false">(</mo><msub><mi>F</mi><mi>z</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>K</mi><mn>0</mn></msub><msup><mrow><mo>(</mo><mfrac><msub><mi>F</mi><mi>z</mi></msub><msub><mi>F</mi><mrow><mi>z</mi><mn>0</mn></mrow></msub></mfrac><mo>)</mo></mrow><mi>p</mi></msup></mrow></math></div>
+<p>With the slip <math><mrow><mi>t</mi><mo>=</mo><mi>tan</mi><mspace width="0.167em"/><mi>α</mi></mrow></math> for lateral force (or the slip ratio for longitudinal force), the force rises along a cubic until the whole contact patch slides:</p>
+<div class="eq"><math display="block"><mrow><mi>F</mi><mo>=</mo><mrow><mo>{</mo><mtable><mtr><mtd style="text-align:left;padding-right:1.2em"><mi>K</mi><mi>t</mi><mo>−</mo><mfrac><msup><mi>K</mi><mn>2</mn></msup><mrow><mn>3</mn><mspace width="0.167em"/><mi>μ</mi><msub><mi>F</mi><mi>z</mi></msub></mrow></mfrac><mspace width="0.167em"/><mo stretchy="false">|</mo><mi>t</mi><mo stretchy="false">|</mo><mspace width="0.167em"/><mi>t</mi><mo>+</mo><mfrac><msup><mi>K</mi><mn>3</mn></msup><mrow><mn>27</mn><mspace width="0.167em"/><msup><mi>μ</mi><mn>2</mn></msup><msubsup><mi>F</mi><mi>z</mi><mn>2</mn></msubsup></mrow></mfrac><mspace width="0.167em"/><msup><mi>t</mi><mn>3</mn></msup></mtd><mtd style="text-align:left"><mo stretchy="false">|</mo><mi>t</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mfrac><mrow><mn>3</mn><mspace width="0.167em"/><mi>μ</mi><msub><mi>F</mi><mi>z</mi></msub></mrow><mi>K</mi></mfrac></mtd></mtr><mtr><mtd style="text-align:left;padding-right:1.2em"><mi>μ</mi><msub><mi>F</mi><mi>z</mi></msub><mspace width="0.167em"/><mi mathvariant="normal">sign</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mtd><mtd style="text-align:left"><mtext>beyond that</mtext></mtd></mtr></mtable></mrow></mrow></math></div>
+<p>Peak friction comes from the upper envelope of the data. The stiffness is fitted by least squares on force error and on slip error together, because the estimator on the car runs the model backwards, from force to slip.</p>
+
+<figure class="chart">
+    <picture>
+      <source media="(max-width: 600px)" srcset="../assets/img/pair-tire-fit-narrow.png" width="879" height="1446">
+      <img src="../assets/img/pair-tire-fit.png" width="1779" height="792" alt="Two charts of axle lateral force in kilonewtons against axle slip angle in degrees, for the front and the rear axle. In each, three model curves for three axle loads rise and level off, with measured points close to each curve.">
+    </picture>
+    <figcaption>The model against measured axle force from the 2025 and 2026 races, in three bands of axle load. Points are medians of 0.25° bins; bars span the middle 50 % of the samples.</figcaption>
+  </figure>
+
+<h2>Results</h2>
+<div class="table-wrap">
+<table class="results">
+  <thead><tr><th>Axle lateral force error, RMS</th><th class="num">Front</th><th class="num">Rear</th></tr></thead>
+  <tbody>
+    <tr><td>Brush model, on the fit data</td><td class="num">596 N</td><td class="num">605 N</td></tr>
+    <tr><td>Brush model, on six Laguna Seca logs it never saw</td><td class="num">503 N</td><td class="num">531 N</td></tr>
+    <tr><td>Previous Pacejka model, same six logs</td><td class="num">660 N</td><td class="num">654 N</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The longitudinal fit has separate braking and throttle curves. At the same load the rear tire levels off about 35 % higher on throttle than on braking. Whether that is the tire or the brake balance is still an open question.</p>
+<p>The same model feeds the <a href="vehicle-model.html">vehicle model</a> and the MPC.</p>
+</div>
+
+<nav class="pager" aria-label="More projects">
+  <a class="prev" href="ggv.html"><small>← Previous</small><span>Performance envelope</span></a>
+  <a class="next" href="vehicle-model.html"><small>Next →</small><span>Vehicle model</span></a>
+</nav>
+</main>
+
+<footer>
+  <p>© 2026 Elijah Perez. Last updated December 2026.</p>
+</footer>
+
+</div>
+</body>
+</html>

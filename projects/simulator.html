@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A simulator that drives like the car | Elijah Perez</title>
+<meta name="description" content="Sim-to-real tuning of an autonomous racing simulator against race logs, with headless batch runs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a5fb4'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-size='15' font-weight='700' text-anchor='middle' fill='white'%3EEP%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/lato-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/lato-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<nav class="nav" aria-label="Site">
+  <a class="name" href="../index.html">Elijah Perez</a>
+  <ul>
+    <li><a href="../index.html#projects">Projects</a></li>
+    <li><a href="../index.html#about">About</a></li>
+    <li><a href="../index.html#resume">Resume</a></li>
+    <li><a href="../index.html#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+<p class="crumb"><a href="../index.html#projects">← All projects</a></p>
+<header class="page-head">
+  <p class="kicker">Purdue AI Racing · simulation tooling</p>
+  <h1>A simulator that drives like the car</h1>
+  <p class="lede">Controller changes are tested in simulation before they reach the car, so the simulator has to brake, slide and track like the real one. I tuned the team's simulator against race logs until the same software laps within 0.9 s of the real car.</p>
+  <dl class="facts">
+    <div><dt>Status</dt><dd>In use. Every result on the stability and lap learner pages was produced in it.</dd></div>
+    <div><dt>My part</dt><dd>The tuning study and the headless batch tooling. The simulator itself is the team's.</dd></div>
+    <div><dt>Tools</dt><dd>PAIRSim (Unity), Python, ROS 2</dd></div>
+  </dl>
+</header>
+
+<div class="prose">
+<h2>The problem</h2>
+<p>A simulator that is too forgiving hides exactly the problems that matter at the limit. Before trusting it for controller work, it has to reproduce what the real car did with the same software, on the same line, at the same speed.</p>
+
+<figure class="photo">
+    <picture>
+      <source media="(max-width: 600px)" srcset="../assets/img/pair-sim-narrow.webp" width="900" height="506">
+      <img src="../assets/img/pair-sim.webp" width="1600" height="900" alt="Screenshot of the simulator: a chase view of the race car turning left on a dark track surface with white edge lines, with an overlay showing speed, gear, engine speed, tire temperatures and lap timers.">
+    </picture>
+    <figcaption>PAIRSim, the team's simulator, with the full on-vehicle stack driving the car at Laguna Seca. Chase view, captured 14 December 2026.</figcaption>
+  </figure>
+
+<h2>Approach</h2>
+<ul>
+  <li><b>Headless batch runs.</b> The simulator and the full stack run without a window, several at a time, from a plan file. A study is a list of configurations and a scoring script.</li>
+  <li><b>Tuned against the 2026 race logs.</b> I changed the simulator's tires, actuators, driveline and sensor frames.</li>
+  <li><b>Scored over whole laps.</b> Each change was scored on slip angles, body slip and path error against the real car, with the same software driving both.</li>
+</ul>
+
+<h2>Result</h2>
+<p>The check is a replay of the race: the seven timed laps of the 2026 time trial driven again in the simulator with the same software, race line and speed changes.</p>
+
+<figure class="chart">
+    <picture>
+      <source media="(max-width: 600px)" srcset="../assets/img/pair-sim-vs-real-narrow.png" width="879" height="1264">
+      <img src="../assets/img/pair-sim-vs-real.png" width="1780" height="676" loading="lazy" alt="Two line charts over race laps 1 to 7 comparing the real car and the simulator. Lap time falls from about 101 to 88 seconds in both, the simulator 0.2 to 0.9 seconds slower. Lateral error RMS rises from about 0.13 to 0.29 metres for the real car and from 0.17 to 0.24 metres for the simulator.">
+    </picture>
+    <figcaption>The seven timed laps of the 2026 race replayed in the simulator. Black: the real car. Blue: the mean of three simulator runs.</figcaption>
+  </figure>
+
+<ul>
+  <li>Lap times are 0.2 to 0.9 s slower than the real car's.</li>
+  <li>Steering and yaw rate correlate with the real laps at 0.98 to 0.99.</li>
+  <li>The lap RMS of path error differs from the real car's by less than 0.05 m.</li>
+  <li>The RMS difference between simulated and real path error fell from 0.196 m with the stock simulator to 0.105 m on one race line, and from 0.230 m to 0.150 m on the other.</li>
+</ul>
+</div>
+
+<nav class="pager" aria-label="More projects">
+  <a class="prev" href="vehicle-model.html"><small>← Previous</small><span>Vehicle model</span></a>
+  <a class="next" href="capstone.html"><small>Next →</small><span>Energy-harvesting semi-active suspension</span></a>
+</nav>
+</main>
+
+<footer>
+  <p>© 2026 Elijah Perez. Last updated December 2026.</p>
+</footer>
+
+</div>
+</body>
+</html>

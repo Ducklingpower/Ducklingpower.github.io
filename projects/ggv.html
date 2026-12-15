@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance envelope | Elijah Perez</title>
+<meta name="description" content="A g-g-V performance envelope for an autonomous race car, built from tire limits, load transfer, aerodynamic downforce and engine power.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a5fb4'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-size='15' font-weight='700' text-anchor='middle' fill='white'%3EEP%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/lato-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/lato-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<nav class="nav" aria-label="Site">
+  <a class="name" href="../index.html">Elijah Perez</a>
+  <ul>
+    <li><a href="../index.html#projects">Projects</a></li>
+    <li><a href="../index.html#about">About</a></li>
+    <li><a href="../index.html#resume">Resume</a></li>
+    <li><a href="../index.html#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+<p class="crumb"><a href="../index.html#projects">← All projects</a></p>
+<header class="page-head">
+  <p class="kicker">Purdue AI Racing · behind the 2026 race line</p>
+  <h1>Performance envelope</h1>
+  <p class="lede">The most the car can accelerate, brake and corner at every speed, built from the tire limits, the load transfer, the downforce and the engine. The team's planner used it to plan the race line driven for the record lap.</p>
+  <dl class="facts">
+    <div><dt>Status</dt><dd>In use. The 2026 race line was planned with this envelope.</dd></div>
+    <div><dt>My part</dt><dd>The limit curves and the envelope. The minimum-time planner that uses them is a teammate's.</dd></div>
+    <div><dt>Tools</dt><dd>MATLAB, Python</dd></div>
+  </dl>
+</header>
+
+<div class="prose">
+<h2>The problem</h2>
+<p>A race line planner needs to know what the car can do at every speed. Ask for too much and the car slides. Ask for too little and it is slow. The answer changes with speed, because downforce adds grip and the engine runs out of force.</p>
+
+<h2>How it is built</h2>
+<p>Three limits are computed against speed with a dual-track load transfer model and aerodynamic downforce:</p>
+<ul>
+  <li><b>Cornering.</b> The largest lateral acceleration the four tires can hold, with the load moved to the outside wheels.</li>
+  <li><b>Braking.</b> The largest deceleration, with the load moved forward and a brake bias schedule across speed.</li>
+  <li><b>Accelerating.</b> The smaller of what the rear tires can put down and what the engine can deliver.</li>
+</ul>
+<p>Between pure cornering and pure braking or accelerating, the combined limit is a superellipse. At speed <math><mi>v</mi></math> the car can use any <math><mrow><mo stretchy="false">(</mo><msub><mi>a</mi><mi>x</mi></msub><mo>,</mo><msub><mi>a</mi><mi>y</mi></msub><mo stretchy="false">)</mo></mrow></math> with</p>
+<div class="eq"><math display="block"><mrow><msup><mrow><mo>(</mo><mfrac><mrow><mo stretchy="false">|</mo><msub><mi>a</mi><mi>x</mi></msub><mo stretchy="false">|</mo></mrow><mrow><msub><mi>a</mi><mrow><mi>x</mi><mo>,</mo><mi mathvariant="normal">lim</mi></mrow></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>)</mo></mrow><mi>p</mi></msup><mo>+</mo><msup><mrow><mo>(</mo><mfrac><mrow><mo stretchy="false">|</mo><msub><mi>a</mi><mi>y</mi></msub><mo stretchy="false">|</mo></mrow><mrow><msub><mi>a</mi><mrow><mi>y</mi><mo>,</mo><mi mathvariant="normal">max</mi></mrow></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>)</mo></mrow><mi>p</mi></msup><mo>≤</mo><mn>1</mn></mrow></math></div>
+<div class="eq"><math display="block"><mrow><msub><mi>a</mi><mrow><mi>x</mi><mo>,</mo><mi mathvariant="normal">lim</mi></mrow></msub><mo>=</mo><mrow><mo>{</mo><mtable><mtr><mtd style="text-align:left;padding-right:1.2em"><mi>min</mi><mrow><mo>(</mo><msub><mi>a</mi><mrow><mi>x</mi><mo>,</mo><mi mathvariant="normal">tire</mi></mrow></msub><mo>,</mo><mspace width="0.25em"/><msub><mi>a</mi><mrow><mi>x</mi><mo>,</mo><mi mathvariant="normal">engine</mi></mrow></msub><mo>)</mo></mrow></mtd><mtd style="text-align:left"><mtext>accelerating</mtext></mtd></mtr><mtr><mtd style="text-align:left;padding-right:1.2em"><msub><mi>a</mi><mrow><mi>x</mi><mo>,</mo><mi mathvariant="normal">brake</mi></mrow></msub></mtd><mtd style="text-align:left"><mtext>braking</mtext></mtd></mtr></mtable></mrow></mrow></math></div>
+<p class="where">The exponent <math><mi>p</mi></math> sets the shape between an ellipse (<math><mrow><mi>p</mi><mo>=</mo><mn>2</mn></mrow></math>) and a diamond (<math><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow></math>).</p>
+
+<figure class="chart">
+    <picture>
+      <source media="(max-width: 600px)" srcset="../assets/img/pair-ggv-narrow.png" width="926" height="1522">
+      <img src="../assets/img/pair-ggv.png" width="1777" height="816" alt="First chart: four closed curves in the plane of lateral and longitudinal acceleration, one per speed from 20 to 66 metres per second; the braking and cornering sides grow with speed while the accelerating side shrinks to a flat cap. Second chart: cornering, braking and accelerating limits against speed from 10 to 70 metres per second.">
+    </picture>
+    <figcaption>The envelope used to plan the 2026 race line: the limit at four speeds, and each limit against speed.</figcaption>
+  </figure>
+
+<h2>What it shows</h2>
+<ul>
+  <li>Cornering and braking limits grow with speed as downforce builds: cornering from 14.8 m/s² at 10 m/s to 17.2 m/s² at 70 m/s, braking from 9.0 to 15.7 m/s².</li>
+  <li>From about 36 m/s up, acceleration is limited by the engine and not by the tires. The flat top of the envelope is the engine.</li>
+</ul>
+<p>The team's minimum-time planner takes this envelope and the track and returns the race line and its speed profile. The line driven for the record lap was planned this way. The same envelope, scaled metre by metre, is what the <a href="lap-learner.html">lap learner</a> adjusts.</p>
+</div>
+
+<nav class="pager" aria-label="More projects">
+  <a class="prev" href="acceleration-interface.html"><small>← Previous</small><span>Acceleration interface</span></a>
+  <a class="next" href="tire-models.html"><small>Next →</small><span>Tire models from track data</span></a>
+</nav>
+</main>
+
+<footer>
+  <p>© 2026 Elijah Perez. Last updated December 2026.</p>
+</footer>
+
+</div>
+</body>
+</html>

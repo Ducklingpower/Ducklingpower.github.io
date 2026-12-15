@@ -13,223 +13,158 @@
 <body>
 <div class="wrap">
 
-<nav class="nav" aria-label="Sections">
-  <a class="name" href="#top">Elijah Perez</a>
+<nav class="nav" aria-label="Site">
+  <a class="name" href="index.html">Elijah Perez</a>
   <ul>
-    <li><a href="#ride-model">Ride model</a></li>
-    <li><a href="#pair">Purdue AI Racing</a></li>
-    <li><a href="#earlier">Earlier work</a></li>
-    <li><a href="#resume">Resume</a></li>
-    <li><a href="#contact">Contact</a></li>
+    <li><a href="index.html#projects">Projects</a></li>
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#resume">Resume</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
   </ul>
 </nav>
 
 <header class="intro" id="top">
-  <h1>Elijah Perez</h1>
-  <p class="role">Mechanical engineering PhD student at Purdue University, in vehicle dynamics and controls. Vehicle Dynamics and Controls Lead for Purdue AI Racing, an Indy Autonomous Challenge team.</p>
-  <p class="lede">I build the models and controllers that let a driverless race car run at the limit of its tires. In September 2026 our car won the Indy Autonomous Challenge time trial at Laguna Seca with a record lap of 1:27.731.</p>
+  <div class="intro-top">
+    <img src="assets/img/me.webp" width="200" height="200" alt="Portrait of Elijah Perez">
+    <div>
+      <h1>Elijah Perez</h1>
+      <p>Vehicle dynamics and controls. PhD student in mechanical engineering at Purdue University.</p>
+    </div>
+  </div>
+  <p class="lede">I build the models and controllers that let a driverless race car run at the limit of its tires. I lead vehicle dynamics and controls for Purdue AI Racing. In September 2026 our car won the Indy Autonomous Challenge time trial at Laguna Seca with a record lap of 1:27.731.</p>
   <ul class="links">
     <li><a href="mailto:perez706@purdue.edu">perez706@purdue.edu</a></li>
     <li><a href="https://www.linkedin.com/in/avElijah">LinkedIn</a></li>
     <li><a href="assets/Elijah_Perez_Resume.pdf">Resume (PDF)</a></li>
   </ul>
-  <figure>
+  <figure class="photo">
     <picture>
       <source media="(max-width: 600px)" srcset="assets/img/hero-narrow.webp" width="900" height="450">
       <img src="assets/img/hero.webp" width="1800" height="900" alt="A white, black and gold open-wheel race car with no driver, numbered 2 and carrying Purdue University markings, on the main straight at Laguna Seca.">
     </picture>
-    <figcaption>The Purdue AI Racing car at Laguna Seca.</figcaption>
+    <figcaption>The Purdue AI Racing car at Laguna Seca, September 2026.</figcaption>
   </figure>
 </header>
 
 <main>
 
-<!-- ================= RIDE MODEL ================= -->
-<section id="ride-model">
-  <h2>Vehicle dynamics: a seven-degree-of-freedom ride model</h2>
-  <p class="meta">Highlander Racing (Formula SAE), UC Riverside · MATLAB and Simulink</p>
+<section id="race">
+  <h2>The record lap</h2>
+  <p>The Indy Autonomous Challenge time trial at Laguna Seca, 3 September 2026. The car ran seven timed laps, each faster than the last, from 1:41.404 down to 1:27.731.</p>
+  <figure class="photo">
+    <video controls preload="none" poster="assets/img/video-poster.webp" width="960" height="540">
+      <source src="assets/video/laguna-seca-record-lap.mp4" type="video/mp4">
+      <a href="assets/video/laguna-seca-record-lap.mp4">Download the video (MP4, 9 MB)</a>
+    </video>
+    <figcaption>Broadcast footage of the run, with the lap times on screen (2 min 9 s). Footage: Indy Autonomous Challenge.</figcaption>
+  </figure>
+</section>
 
-  <p>A car's ride can be described by seven motions: the body moving up and down, pitching and rolling, and each of the four wheels moving vertically on its tire. This write-up builds that model from first principles and solves it.</p>
+<section id="projects">
+  <h2>Projects</h2>
+  <p>Purdue AI Racing runs a driverless Dallara AV-24 in the Indy Autonomous Challenge. The software plans a race line and a speed profile and tracks them with a model predictive controller (MPC). My work is the layer that knows what the car and its tires can do. Each card opens a page with the method, the math and the results.</p>
 
   <figure class="diagram">
-    <a href="assets/img/vd-7dof-model.png" title="Open the figure at full size">
-    <picture>
-      <source media="(max-width: 600px)" srcset="assets/img/vd-7dof-model-narrow.png" width="1100" height="424">
-      <img src="assets/img/vd-7dof-model.png" width="1800" height="694" alt="Diagram of the seven-degree-of-freedom car model: a rigid body plate with its center of mass, pitch angle theta and roll angle phi, supported at four corners by spring and damper pairs on small wheel masses, each on a tire spring that follows a road input.">
-    </picture>
-    </a>
-    <figcaption>The full 7-DOF model. The body mass <i>m<sub>s</sub></i> moves vertically (<i>x<sub>s</sub></i>), pitches (θ) and rolls (φ) on four spring and damper pairs. Each wheel mass sits on a tire spring <i>k<sub>t</sub></i> that follows the road height <i>y</i>.</figcaption>
+    <div class="scroll"><a href="assets/img/pair-stack.png" title="Open the figure at full size"><img src="assets/img/pair-stack.png" width="1800" height="792" alt="Block diagram of the driving stack. Sensors and localization feed a planner, then the MPC, then the acceleration interface, then the vehicle stability package, then the car. A vehicle model block feeds the stability package. A lap learner reads slides from the stability package and returns a speed cap to the planner."></a></div>
+    <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>The driving stack. I wrote the vehicle model, the acceleration interface, the stability package and the lap learner. The last two are tested in simulation and not yet on the car.</figcaption>
   </figure>
 
-  <p><span class="lead-in">What the model is.</span> The body is one rigid mass on four spring and damper pairs, and each wheel is a small mass on a tire spring. I wrote the force balance for each wheel and for the body, and the moment balances for pitch and roll, keeping the two angles small (up to about 3 degrees) so the equations stay linear. The seven equations go into 7-by-7 mass, damping and stiffness matrices.</p>
+  <h3 class="group-title">Purdue AI Racing</h3>
+  <p class="group-note">2025 to present. Vehicle Dynamics and Controls Lead.</p>
+  <ul class="cards">
+    <li class="card">
+      <img src="assets/img/thumb-stability.webp" width="800" height="450" loading="lazy" alt="">
+      <div class="card-body">
+        <h3><a href="projects/stability.html">Stability package</a></h3>
+        <p>Detects a slide and acts on steering, brakes and drive. In simulation it holds a corner exit where the current stack spins six times out of six.</p>
+        <p class="tag">Current research · simulation</p>
+      </div>
+    </li>
+    <li class="card">
+      <img src="assets/img/thumb-lap-learner.webp" width="800" height="450" loading="lazy" alt="">
+      <div class="card-body">
+        <h3><a href="projects/lap-learner.html">Lap learner</a></h3>
+        <p>Learns how fast the car can go at every metre of the track, lap by lap. 1.5 s a lap faster over 20 simulated laps.</p>
+        <p class="tag">Current research · simulation</p>
+      </div>
+    </li>
+    <li class="card">
+      <img src="assets/img/thumb-acceleration-interface.webp" width="800" height="450" loading="lazy" alt="">
+      <div class="card-body">
+        <h3><a href="projects/acceleration-interface.html">Acceleration interface</a></h3>
+        <p>Turns an acceleration request into throttle, brake pressures and gear. Speed error fell from 3.63 to 0.54 m/s RMS at the 2026 race.</p>
+        <p class="tag">On the car at the 2026 race</p>
+      </div>
+    </li>
+    <li class="card">
+      <img src="assets/img/thumb-ggv.webp" width="800" height="450" loading="lazy" alt="">
+      <div class="card-body">
+        <h3><a href="projects/ggv.html">Performance envelope</a></h3>
+        <p>How hard the car can accelerate, brake and corner at every speed. The 2026 race line was planned with it.</p>
+        <p class="tag">Behind the 2026 race line</p>
+      </div>
+    </li>
+    <li class="card">
+      <img src="assets/img/thumb-tire-models.webp" width="800" height="450" loading="lazy" alt="">
+      <div class="card-body">
+        <h3><a href="projects/tire-models.html">Tire models from track data</a></h3>
+        <p>A brush tire model fitted to 35,167 samples of race data. Force error 503 N at the front on laps it never saw, against 660 N before.</p>
+        <p class="tag">Used by the estimator and the MPC</p>
+      </div>
+    </li>
+    <li class="card">
+      <img src="assets/img/thumb-vehicle-model.webp" width="800" height="450" loading="lazy" alt="">
+      <div class="card-body">
+        <h3><a href="projects/vehicle-model.html">Vehicle model</a></h3>
+        <p>The estimator that gives every controller its slip angles, tire loads and forces. A C++ package checked against its MATLAB reference.</p>
+        <p class="tag">State estimation · C++, ROS 2</p>
+      </div>
+    </li>
+    <li class="card">
+      <img src="assets/img/thumb-simulator.webp" width="800" height="450" loading="lazy" alt="">
+      <div class="card-body">
+        <h3><a href="projects/simulator.html">A simulator that drives like the car</a></h3>
+        <p>The team's simulator tuned against race logs until the same software laps within 0.9 s of the real car.</p>
+        <p class="tag">Simulation tooling</p>
+      </div>
+    </li>
+  </ul>
 
-  <p><span class="lead-in">Why it matters.</span> In matrix form the model answers questions that are slow to answer on a real car. Its eigenvalues are the natural frequencies and its eigenvectors are the mode shapes. From those follows the full frequency response matrix: how much any point of the car moves when any other point is pushed, at every frequency. That is what you need to choose springs and dampers, and the model was built to guide damper tuning on the team's car.</p>
-
-  <p><span class="lead-in">What it showed.</span> With the write-up's parameters (a 300 kg body, 30,000 N/m springs and 136,000 N/m tires), the car has three low-frequency body modes at 2.48, 2.88 and 4.95 Hz (pitch, heave and roll) and four wheel modes near 32.4 Hz. The response between opposite corners, forcing the rear-left wheel and measuring the front-right, peaks at those same frequencies, which checks the modal solution against the eigenvalue solution. The same matrices feed a 14-state state-space model in Simulink driven by road inputs at the four tires.</p>
-
-  <figure class="chart">
-    <picture>
-      <source media="(max-width: 600px)" srcset="assets/img/vd-frf-narrow.png" width="880" height="658">
-      <img src="assets/img/vd-frf.png" width="1780" height="698" loading="lazy" alt="Line chart of response magnitude against frequency from 0 to 40 hertz on a log scale. Sharp peaks at 2.48, 2.88 and 4.95 hertz, labelled body modes, and near 32.4 hertz, labelled wheel modes.">
-    </picture>
-    <figcaption>Frequency response of the undamped model: force at the rear-left wheel, motion at the front-right wheel. Dashed lines mark the natural frequencies. Recomputed from the original MATLAB code.</figcaption>
-  </figure>
+  <h3 class="group-title">Earlier work</h3>
+  <p class="group-note">UC Riverside, 2022 to 2025.</p>
+  <ul class="cards">
+    <li class="card">
+      <img src="assets/img/thumb-capstone.webp" width="800" height="450" loading="lazy" alt="">
+      <div class="card-body">
+        <h3><a href="projects/capstone.html">Energy-harvesting semi-active suspension</a></h3>
+        <p>A bench quarter-car rig with a skyhook-controlled variable damper and a linear generator.</p>
+        <p class="tag">UC Riverside senior design · 2025</p>
+      </div>
+    </li>
+    <li class="card">
+      <img src="assets/img/thumb-ride-model.webp" width="800" height="450" loading="lazy" alt="">
+      <div class="card-body">
+        <h3><a href="projects/ride-model.html">Seven-degree-of-freedom ride model</a></h3>
+        <p>A full-car ride model derived from first principles: matrices, modes and frequency response.</p>
+        <p class="tag">Highlander Racing · UC Riverside</p>
+      </div>
+    </li>
+  </ul>
 </section>
 
-<!-- ================= PAIR ================= -->
-<section id="pair">
-  <h2>Purdue AI Racing</h2>
-  <p class="meta">Vehicle Dynamics and Controls Lead · Indy Autonomous Challenge · ROS 2, C++, MATLAB, Python</p>
-
-  <p class="section-intro">Purdue AI Racing runs a driverless Dallara AV-24 race car in the Indy Autonomous Challenge. The team's software plans a race line and a speed profile ahead of time and tracks them with a model predictive controller (MPC). My work is the layer that knows what the car and its tires can do: the vehicle model, the low-level acceleration control, the tire models and limits behind the plan, and now a stability controller.</p>
-
-  <figure class="diagram">
-    <picture>
-      <source media="(max-width: 600px)" srcset="assets/img/pair-stack-narrow.png" width="930" height="1537">
-      <img src="assets/img/pair-stack.png" width="1670" height="685" loading="lazy" alt="Block diagram. Planner, then MPC, then acceleration interface, then stability package, then the car. A vehicle model block, fed by sensors and localization, feeds the acceleration interface and the stability package. A lap learner takes information from the stability package and returns a speed cap to the planner. The acceleration interface, vehicle model, stability package and lap learner are marked as Elijah's packages; the stability package and lap learner are marked as in development.">
-    </picture>
-    <figcaption>The driving stack. Blue boxes are packages I wrote. Dashed boxes are in development and tested in simulation.</figcaption>
-  </figure>
-
-  <!-- ---- acceleration interface ---- -->
-  <article class="project" id="acceleration-interface">
-    <h3>Longitudinal control: the acceleration interface</h3>
-    <p class="meta">On the car at the 2026 Laguna Seca race · C++, ROS 2</p>
-
-    <p><span class="lead-in">Problem.</span> The car's controllers decide how hard to accelerate or brake. Something has to turn that request into a throttle position, two brake pressures and a gear. Before this work, separate PID loops did that job.</p>
-
-    <p><span class="lead-in">Approach.</span> I replaced them with one model-based interface. It converts the requested acceleration into a force at the wheels, then into throttle through the engine map for the current boost level, or into front and rear brake pressure through a brake bias map that depends on speed. It selects the gear that makes the most power at the current road speed, and it holds the car's anti-lock braking logic.</p>
-
-    <figure class="chart">
-      <picture>
-        <source media="(max-width: 600px)" srcset="assets/img/pair-tracking-narrow.png" width="899" height="838">
-        <img src="assets/img/pair-tracking.png" width="1800" height="443" loading="lazy" alt="Two bar charts. Speed error, RMS: velocity PID 3.63 metres per second, MPC with acceleration feedforward 0.54 metres per second. Acceleration error, RMS: 2.76 against 0.92 metres per second squared.">
-      </picture>
-      <figcaption>Tracking error over the same 1.8 km of track at the 2026 race, on the same race line at the same speed scale. Both controllers send their request through the acceleration interface.</figcaption>
-    </figure>
-
-    <p><span class="lead-in">Result.</span> At the 2026 race the same stretch of track was driven both ways. With the old velocity PID in front of the interface, speed error was 3.63 m/s RMS. With the team's MPC sending an acceleration feedforward through it, 0.54 m/s. On the fastest lap the interface held full throttle for 46 % of the lap, so what the car still lacked on the straights was engine power, not tracking.</p>
-  </article>
-
-  <!-- ---- tire models ---- -->
-  <article class="project" id="tire-models">
-    <h3>Tire models from track data</h3>
-    <p class="meta">MATLAB, Python · used by the on-car vehicle model and the MPC</p>
-
-    <p><span class="lead-in">Problem.</span> Every estimate and every limit on the car rests on a tire model. A model measured on a test rig does not necessarily describe the tire on the car, on a real track, at race loads.</p>
-
-    <p><span class="lead-in">Approach.</span> I fitted a brush tire model directly to race data: 35,167 samples of near-steady cornering from the 2025 and 2026 Laguna Seca races. Axle forces come from the measured accelerations and the yaw moment balance, slip angles from the localization, and tire loads from an observer that blends a load transfer model with the suspension strain gages. Peak friction and cornering stiffness both change with load. The stiffness is fitted on force error and on slip error together, because the estimator on the car runs the model backwards, from force to slip.</p>
-
-    <figure class="chart">
-      <picture>
-        <source media="(max-width: 600px)" srcset="assets/img/pair-tire-fit-narrow.png" width="879" height="1446">
-        <img src="assets/img/pair-tire-fit.png" width="1779" height="792" loading="lazy" alt="Two charts of axle lateral force in kilonewtons against axle slip angle in degrees, for the front and the rear axle. In each, three model curves for three axle loads rise and level off, with measured points close to each curve.">
-      </picture>
-      <figcaption>The brush model against measured axle force from the 2025 and 2026 races, in three bands of axle load. Points are medians of 0.25° bins; bars span the middle 50 % of the samples.</figcaption>
-    </figure>
-
-    <p><span class="lead-in">Result.</span> On six Laguna Seca logs the fit never saw, the model predicts axle lateral force to 503 N RMS at the front and 531 N at the rear, against 660 and 654 N for the Pacejka model it replaced. The longitudinal fit has separate braking and throttle curves: at the same load the rear tire levels off about 35 % higher on throttle than on braking, and whether that is the tire or the brake balance is still an open question.</p>
-  </article>
-
-  <!-- ---- GGV ---- -->
-  <article class="project" id="ggv">
-    <h3>Performance envelope (GGV)</h3>
-    <p class="meta">MATLAB · the envelope behind the 2026 race line</p>
-
-    <p><span class="lead-in">Problem.</span> A race line planner needs to know the most the car can accelerate, brake and corner at every speed. Ask for too much and the car slides. Ask for too little and it is slow.</p>
-
-    <p><span class="lead-in">Approach.</span> I built the envelope from a dual-track load transfer model with aerodynamic downforce: the cornering, braking and traction limits of the tires as speed rises, the engine's limit on acceleration, and a brake bias schedule across speed. The combined shape between pure cornering and pure braking is a superellipse.</p>
-
-    <figure class="chart">
-      <picture>
-        <source media="(max-width: 600px)" srcset="assets/img/pair-ggv-narrow.png" width="926" height="1522">
-        <img src="assets/img/pair-ggv.png" width="1777" height="816" loading="lazy" alt="First chart: four closed curves in the plane of lateral and longitudinal acceleration, one per speed from 20 to 66 metres per second; the braking and cornering sides grow with speed while the accelerating side shrinks to a flat cap. Second chart: cornering, braking and accelerating limits against speed from 10 to 70 metres per second.">
-      </picture>
-      <figcaption>The acceleration envelope used to plan the 2026 race line: the limit at four speeds, and each limit against speed.</figcaption>
-    </figure>
-
-    <p><span class="lead-in">Result.</span> Cornering and braking limits grow with speed as downforce builds: cornering from 14.8 m/s² at 10 m/s to 17.2 m/s² at 70 m/s, braking from 9.0 to 15.7 m/s². From about 36 m/s up, acceleration is limited by the engine rather than the tires. The team's minimum-time planner used this envelope to plan the race line driven for the record lap.</p>
-  </article>
-
-  <!-- ---- stability ---- -->
-  <article class="project" id="stability">
-    <h3>Stability controller</h3>
-    <p class="meta">Current research · in simulation · C++, ROS 2, Python</p>
-
-    <p><span class="lead-in">Problem.</span> The stack tracks its plan well, but it cannot tell when the tires are letting go. In a slide the speed controller sees the car slowing down and asks for full throttle, which turns a slide into a spin.</p>
-
-    <p><span class="lead-in">Approach.</span> I am developing a stability package that runs at 100 Hz as the last step before the car. One detector compares the car's yaw rate with what the steering asks for and with the friction available. Behind it each actuator has one job: countersteer on the steering, a brake split that follows each axle's friction budget plus anti-lock control on the brakes, and traction control on the drive. A separate lap learner lowers the speed cap where the car came close to its limit. The runs below also had a recovery mode switched on, which cuts drive and eases the brakes while the detector flags a slide. That mode is parked for now and may be replaced.</p>
-
-    <figure class="chart">
-      <picture>
-        <source media="(max-width: 600px)" srcset="assets/img/pair-stability-narrow.png" width="884" height="1385">
-        <img src="assets/img/pair-stability.png" width="1785" height="751" loading="lazy" alt="Two charts of body sideslip angle in degrees against distance through a corner. Full throttle out of Turn 5: the native stack's three runs climb off the chart, a spin, while runs with the stability package peak at 5.1 to 5.4 degrees. Hard brake step into a corner: native stack peaks at 11.8 to 12.8 degrees, with the package 2.5 to 4.1 degrees.">
-      </picture>
-      <figcaption>Simulation. Body sideslip through two test corners with the rear grip 15 % below what the controllers assume. Every run is drawn: the native stack in gray, the stack with the stability package in blue.</figcaption>
-    </figure>
-
-    <p><span class="lead-in">Result, in simulation.</span> In closed-loop tests with the full stack, on a rear axle with 15 % less grip than the controllers expect, the native stack spun in all 3 runs at full throttle out of Turn 5. With the package the car held 5.1 to 5.4° of sideslip. On a hard brake step into a corner, peak sideslip fell from 11.8–12.8° to 2.5–4.1° over 6 runs each, at the cost of running 2.1 to 2.3 m wide. Nothing here has run on the car yet. The package is going into the team's stack one method at a time, starting with the detector.</p>
-  </article>
-
-  <!-- ---- simulator ---- -->
-  <article class="project" id="simulator">
-    <h3>A simulator that drives like the car</h3>
-    <p class="meta">PAIRSim (Unity), headless batch runs · Python, ROS 2</p>
-
-    <p><span class="lead-in">Problem.</span> Controller changes are tested in simulation before they reach the car, so the simulator has to brake, slide and track like the real one.</p>
-
-    <figure>
-      <picture>
-        <source media="(max-width: 600px)" srcset="assets/img/pair-sim-narrow.webp" width="900" height="506">
-        <img src="assets/img/pair-sim.webp" width="1600" height="900" loading="lazy" alt="Screenshot of the simulator: a chase view of the race car turning left on a dark track surface with white edge lines, with an overlay showing speed, gear, engine speed, tire temperatures and lap timers.">
-      </picture>
-      <figcaption>PAIRSim, the team's simulator, with the full on-vehicle stack driving the car at Laguna Seca. Chase view, captured 14 December 2026.</figcaption>
-    </figure>
-
-    <p><span class="lead-in">Approach.</span> I tuned the simulator against the 2026 race logs in a headless batch study, changing its tires, actuators, driveline and sensor frames. Each change was scored over whole laps on slip angles, body slip and path error against the real car, with the same software driving both.</p>
-
-    <figure class="chart">
-      <picture>
-        <source media="(max-width: 600px)" srcset="assets/img/pair-sim-vs-real-narrow.png" width="879" height="1264">
-        <img src="assets/img/pair-sim-vs-real.png" width="1780" height="676" loading="lazy" alt="Two line charts over race laps 1 to 7 comparing the real car and the simulator. Lap time falls from about 101 to 88 seconds in both, the simulator 0.2 to 0.9 seconds slower. Lateral error RMS rises from about 0.13 to 0.29 metres for the real car and from 0.17 to 0.24 metres for the simulator.">
-      </picture>
-      <figcaption>The seven timed laps of the 2026 race replayed in the simulator with the same software, race line and speed changes. Black: the real car. Blue: the mean of three simulator runs.</figcaption>
-    </figure>
-
-    <p><span class="lead-in">Result.</span> Replaying the seven timed laps of the race, the simulator's lap times are 0.2 to 0.9 s slower than the real car's, steering and yaw rate correlate with the real laps at 0.98 to 0.99, and the lap RMS of path error differs from the real car's by less than 0.05 m. The RMS difference between simulated and real path error fell from 0.196 m with the stock simulator to 0.105 m on one race line, and from 0.230 m to 0.150 m on the other.</p>
-  </article>
+<section id="about">
+  <h2>About</h2>
+  <p>I am a PhD student in mechanical engineering at Purdue University, working on vehicle dynamics and controls, and a research assistant on tire-terrain friction estimation for autonomous mining trucks. At Purdue AI Racing I lead vehicle dynamics and controls.</p>
+  <p>Before Purdue I studied mechanical engineering at UC Riverside, where I led vehicle dynamics for Highlander Racing, the Formula SAE Electric team.</p>
+  <div class="gallery">
+    <img src="assets/img/about-1.webp" width="1200" height="800" loading="lazy" alt="Three team members in black team jackets holding a first place time trials trophy in front of the Laguna Seca podium backdrop.">
+    <img src="assets/img/about-2.webp" width="1200" height="800" loading="lazy" alt="Two team members sitting on the pit wall with the race car behind them.">
+    <img src="assets/img/about-3.webp" width="1200" height="800" loading="lazy" alt="Six people standing behind the race car, two of them holding trophies.">
+    <img src="assets/img/about-4.webp" width="1200" height="800" loading="lazy" alt="Four team members standing next to the race car outside a pit garage.">
+  </div>
+  <p class="gallery-caption">With the Purdue AI Racing team at Laguna Seca, September 2026.</p>
 </section>
 
-<!-- ================= EARLIER ================= -->
-<section id="earlier">
-  <h2>Earlier work</h2>
-
-  <article class="project" id="capstone">
-    <h3>Energy-harvesting semi-active suspension</h3>
-    <p class="meta">UC Riverside senior design, team of four, 2025 · MATLAB, Simulink, Arduino</p>
-
-    <p><span class="lead-in">Problem.</span> Active suspension improves ride but costs energy. Our team set out to build a damper that adjusts itself and is powered by the vibration it is damping.</p>
-
-    <figure>
-      <img src="assets/img/capstone-rig.webp" width="1800" height="953" loading="lazy" alt="Three CAD renders: a tall aluminum-frame test rig with two plates, springs and a damper driven from below by a motor; the damper's rod, pistons and end caps laid out along its axis; and a ring-shaped linear generator with two ultrasonic sensors.">
-      <figcaption>The test rig in section, the parts of the variable damper, and the linear generator (CAD renders from the final report).</figcaption>
-    </figure>
-
-    <p><span class="lead-in">Approach.</span> We built a bench-top quarter-car rig: two plates on springs for the body and the wheel, a motor-driven crank as the road, four ultrasonic sensors, and an Arduino running a skyhook controller. The damper changes its resistance with a servo-driven shutter that opens and closes the fluid passage. A linear generator with 24 magnets and 250 m of wire turns the plate motion into charge on a capacitor.</p>
-
-    <figure class="chart">
-      <picture>
-        <source media="(max-width: 600px)" srcset="assets/img/capstone-test-narrow.png" width="882" height="638">
-        <img src="assets/img/capstone-test.png" width="1782" height="638" loading="lazy" alt="Amplitude spectrum of the top plate displacement from 0 to 15 hertz, with a single sharp peak of 18 millimetres at 5.415 hertz and a dashed line marking the model's prediction at 5.531 hertz.">
-      </picture>
-      <figcaption>Chirp test of the rig: amplitude spectrum of the top plate motion. The peak is at 5.415 Hz; the model predicted 5.531 Hz.</figcaption>
-    </figure>
-
-    <p><span class="lead-in">Result.</span> The two-mass model predicted a first natural frequency of 5.531 Hz and a chirp test measured 5.415 Hz. Fitting the model to a release test gave the rig's own damping, 2.1 N·s/m. The generator charged its capacitor to 2.9 V in about a minute of shaking at 3.5 Hz. The prototype also showed its limits: the springs were too soft, which left the system overdamped, so the damper's effect could only be read from response amplitudes.</p>
-  </article>
-</section>
-
-<!-- ================= RESUME ================= -->
 <section id="resume">
   <h2>Resume</h2>
 
@@ -259,7 +194,6 @@
   <p><a class="button" href="assets/Elijah_Perez_Resume.pdf">Download resume (PDF)</a></p>
 </section>
 
-<!-- ================= CONTACT ================= -->
 <section id="contact">
   <h2>Contact</h2>
   <ul class="contact">

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lap learner | Elijah Perez</title>
+<meta name="description" content="A lap-by-lap speed learner for an autonomous race car, built on TUM&#x27;s APEX update law and the stability package&#x27;s indicators.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a5fb4'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-size='15' font-weight='700' text-anchor='middle' fill='white'%3EEP%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/lato-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/lato-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<nav class="nav" aria-label="Site">
+  <a class="name" href="../index.html">Elijah Perez</a>
+  <ul>
+    <li><a href="../index.html#projects">Projects</a></li>
+    <li><a href="../index.html#about">About</a></li>
+    <li><a href="../index.html#resume">Resume</a></li>
+    <li><a href="../index.html#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+<p class="crumb"><a href="../index.html#projects">← All projects</a></p>
+<header class="page-head">
+  <p class="kicker">Purdue AI Racing · current research</p>
+  <h1>Lap learner</h1>
+  <p class="lede">A learner that raises or lowers the planned speed for every metre of the track, once per lap, from how close the car came to its limits there. Over 20 simulated laps it finds 1.5 s a lap and keeps the car on the road.</p>
+  <dl class="facts">
+    <div><dt>Status</dt><dd>Simulation only. Needs a planner interface before it can run on the car.</dd></div>
+    <div><dt>My part</dt><dd>The implementation on our stack, the indicator set, the tests and the analysis. The update law is TUM's APEX, as published.</dd></div>
+    <div><dt>Tools</dt><dd>Python, ROS 2, PAIRSim</dd></div>
+  </dl>
+</header>
+
+<div class="prose">
+<h2>The idea</h2>
+<p>The race line and its speed profile are planned ahead of time with a model of the car's limits. The model is never exactly right, and where it is cautious the car leaves time on the table. The lap learner corrects the speed from what the car measures on track.</p>
+<p>It keeps one number, <math><mi>θ</mi></math>, for every metre of the line. <math><mrow><mi>θ</mi><mo>=</mo><mn>1</mn></mrow></math> is the line's own speed. After each lap, every indicator the <a href="stability.html">stability package</a> publishes proposes a change of <math><mi>θ</mi></math> for the next lap. A tire far below its limit proposes a rise. A tire past its limit, a tracking error, or a stabilizer that had to act proposes a drop. The most cautious proposal wins.</p>
+
+<figure class="chart">
+    <div class="scroll"><a href="../assets/img/ll-idea.png" title="Open the figure at full size"><img src="../assets/img/ll-idea.png" width="1650" height="715" alt="Planned speed against distance through the braking zone of Turn 5 for lap 2, lap 5 and lap 19. Each later lap brakes later, up to 4.6 metres per second faster at the same point, while the mid-corner speed stays the same."></a></div>
+    <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>Braking into Turn 5: the speed the learner plans on lap 2, lap 5 and lap 19. It learns to brake later. Mid-corner, where the tires are already at their limit, it does not go faster.</figcaption>
+  </figure>
+
+<figure class="diagram">
+    <div class="scroll"><a href="../assets/img/ll-package.png" title="Open the figure at full size"><img src="../assets/img/ll-package.png" width="1800" height="844" loading="lazy" alt="The stability package block diagram with the lap learner and the planner highlighted. A dashed arrow runs from the package&#x27;s detector to the lap learner, and another from the lap learner to the planner, labelled speed cap."></a></div>
+    <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>Where it sits: the learner reads the stability package's detector and sends a speed cap to the planner.</figcaption>
+  </figure>
+
+<p>The update law is APEX, published by the Technical University of Munich in “Challenging F1 Drivers in Physical Race Cars With Human-Inspired Online Learning”. My part is running it on our stack: feeding it from our own detector, measuring the tracking errors against the stack's own baseline, and testing it against the current stack.</p>
+
+<h2>The update, step by step</h2>
+<h3>1. Each indicator proposes a step</h3>
+<p>An indicator reading <math><mi>x</mi></math> with threshold <math><msub><mi>x</mi><mi mathvariant="normal">th</mi></msub></math> proposes a change of <math><mi>θ</mi></math>. Far below the threshold it proposes the full rise, near the threshold the rise fades to zero, and past it a drop grows to the full drop:</p>
+<div class="eq"><math display="block"><mrow><mi mathvariant="normal">Δ</mi><msub><mi>θ</mi><mi>o</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo>{</mo><mtable><mtr><mtd style="text-align:left;padding-right:1.2em"><mi mathvariant="normal">Δ</mi><msub><mi>θ</mi><mi mathvariant="normal">max</mi></msub></mtd><mtd style="text-align:left"><mi>x</mi><mo>≤</mo><msub><mi>x</mi><mi mathvariant="normal">th</mi></msub><mo>−</mo><msup><mi>d</mi><mo>+</mo></msup></mtd></mtr><mtr><mtd style="text-align:left;padding-right:1.2em"><mi mathvariant="normal">Δ</mi><msub><mi>θ</mi><mi mathvariant="normal">max</mi></msub><mspace width="0.167em"/><mfrac><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi mathvariant="normal">th</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mrow><mo stretchy="false">(</mo><msup><mi>d</mi><mo>+</mo></msup><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mfrac></mtd><mtd style="text-align:left"><msub><mi>x</mi><mi mathvariant="normal">th</mi></msub><mo>−</mo><msup><mi>d</mi><mo>+</mo></msup><mo>&lt;</mo><mi>x</mi><mo>≤</mo><msub><mi>x</mi><mi mathvariant="normal">th</mi></msub></mtd></mtr><mtr><mtd style="text-align:left;padding-right:1.2em"><mo>−</mo><mo stretchy="false">|</mo><mi mathvariant="normal">Δ</mi><msub><mi>θ</mi><mi mathvariant="normal">min</mi></msub><mo stretchy="false">|</mo><mspace width="0.167em"/><mfrac><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi mathvariant="normal">th</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mrow><mo stretchy="false">(</mo><msup><mi>d</mi><mo>−</mo></msup><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mfrac></mtd><mtd style="text-align:left"><msub><mi>x</mi><mi mathvariant="normal">th</mi></msub><mo>&lt;</mo><mi>x</mi><mo>&lt;</mo><msub><mi>x</mi><mi mathvariant="normal">th</mi></msub><mo>+</mo><msup><mi>d</mi><mo>−</mo></msup></mtd></mtr><mtr><mtd style="text-align:left;padding-right:1.2em"><mi mathvariant="normal">Δ</mi><msub><mi>θ</mi><mi mathvariant="normal">min</mi></msub></mtd><mtd style="text-align:left"><mi>x</mi><mo>≥</mo><msub><mi>x</mi><mi mathvariant="normal">th</mi></msub><mo>+</mo><msup><mi>d</mi><mo>−</mo></msup></mtd></mtr></mtable></mrow></mrow></math></div>
+<p>The indicators are the slip ratio, slip angle and combined slip of each axle, three tracking errors, and what each stabilizer did.</p>
+
+<h3>2. Delay compensation</h3>
+<p>An indicator reacts after its cause: slip angle peaks a few tenths of a second after the speed that caused it. So the proposal that belongs to a place is the most restrictive one in the window that follows it:</p>
+<div class="eq"><math display="block"><mrow><mi mathvariant="normal">Δ</mi><msubsup><mi>θ</mi><mi>o</mi><mi>c</mi></msubsup><mo stretchy="false">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>=</mo><munder><mi>min</mi><mrow><mi>t</mi><mo>∈</mo><mo stretchy="false">[</mo><msub><mi>t</mi><mi>i</mi></msub><mo>,</mo><mspace width="0.25em"/><msub><mi>t</mi><mi>i</mi></msub><mo>+</mo><msub><mi>T</mi><mrow><mi>d</mi><mo>,</mo><mi>o</mi></mrow></msub><mo stretchy="false">]</mo></mrow></munder><mi mathvariant="normal">Δ</mi><msub><mi>θ</mi><mi>o</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math></div>
+
+<h3>3. The most restrictive indicator wins</h3>
+<p>For each metre <math><mi>c</mi></math> of the line, one indicator past its threshold is enough to hold or lower <math><mi>θ</mi></math>. A rise needs every indicator below its threshold.</p>
+<div class="eq"><math display="block"><mrow><mi mathvariant="normal">Δ</mi><mi>θ</mi><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mi>min</mi><mi>o</mi></munder><mspace width="0.25em"/><munder><mi>min</mi><mrow><mi>t</mi><mo>∈</mo><mi>c</mi></mrow></munder><mspace width="0.25em"/><mi mathvariant="normal">Δ</mi><msubsup><mi>θ</mi><mi>o</mi><mi>c</mi></msubsup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math></div>
+
+<h3>4. Rises only where the car explored the limit</h3>
+<p>A tire that reads far below its limit on a straight says nothing about the limit there. A rise is scaled by a gate <math><mrow><mover accent="true"><mi>ϕ</mi><mo>¯</mo></mover><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo></mrow></math> between 0 and 1, which is open only where the plan uses most of the car's envelope, the car is cornering or braking, and the engine is not the limit. Drops are never gated.</p>
+<div class="eq"><math display="block"><mrow><mi>θ</mi><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo><mo>←</mo><mi mathvariant="normal">clip</mi><mrow><mo>(</mo><mi>θ</mi><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo><mo>+</mo><mover accent="true"><mi>ϕ</mi><mo>¯</mo></mover><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo><mspace width="0.167em"/><mi mathvariant="normal">Δ</mi><mi>θ</mi><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width="0.25em"/><msub><mi>θ</mi><mi mathvariant="normal">min</mi></msub><mo>,</mo><mspace width="0.25em"/><msub><mi>θ</mi><mi mathvariant="normal">max</mi></msub><mo>)</mo></mrow><mspace width="1em"/><mtext>for a rise</mtext></mrow></math></div>
+
+<h3>5. From <math><mi>θ</mi></math> to speed</h3>
+<p>A speed planner turns the map into a speed profile on the 3-D track. <math><mi>θ</mi></math> scales the tire limits of the acceleration envelope, never the engine, so a lower <math><mi>θ</mi></math> in one corner also moves its braking point back:</p>
+<div class="eq"><math display="block"><mrow><msup><mrow><mo>(</mo><mfrac><mrow><mo stretchy="false">|</mo><msub><mi>a</mi><mi>x</mi></msub><mo stretchy="false">|</mo></mrow><mrow><mi>θ</mi><mspace width="0.167em"/><msub><mi>a</mi><mrow><mi>x</mi><mo>,</mo><mi mathvariant="normal">max</mi></mrow></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>)</mo></mrow><mi>p</mi></msup><mo>+</mo><msup><mrow><mo>(</mo><mfrac><mrow><mo stretchy="false">|</mo><msub><mi>a</mi><mi>y</mi></msub><mo stretchy="false">|</mo></mrow><mrow><mi>θ</mi><mspace width="0.167em"/><msub><mi>a</mi><mrow><mi>y</mi><mo>,</mo><mi mathvariant="normal">max</mi></mrow></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>)</mo></mrow><mi>p</mi></msup><mo>≤</mo><mn>1</mn></mrow></math></div>
+<p>Each step is applied well ahead of the car, so the planner sees a change long before the car comes back to that metre.</p>
+
+<figure class="chart">
+    <div class="scroll"><a href="../assets/img/ll-winner.png" title="Open the figure at full size"><img src="../assets/img/ll-winner.png" width="1656" height="1123" loading="lazy" alt="Map of the Laguna Seca lap coloured by which indicator holds the speed scale in laps 15 to 19. Front combined slip holds 21 percent of the lap, mostly in braking zones and corners; on the straights, 57 percent of the lap, the gate is closed."></a></div>
+    <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>Which indicator holds <math><mi>θ</mi></math> in the late laps. Mostly the front tires' combined slip, in the braking zones. On the straights the gate is closed and nothing is learned.</figcaption>
+  </figure>
+
+<h2>Results</h2>
+<p>Closed-loop simulation, 20 laps on the healthy car, six runs per arm.</p>
+
+<figure class="chart">
+    <div class="scroll"><a href="../assets/img/ll-laps.png" title="Open the figure at full size"><img src="../assets/img/ll-laps.png" width="1647" height="525" loading="lazy" alt="Lap time against lap number for six runs of the lap learner and six runs of the current stack. The current stack stays near 87.9 seconds. The learner starts near 86.8 seconds and settles near 86.3 seconds."></a></div>
+    <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>Lap time, lap by lap. Thin lines are single runs, thick lines their mean. Blue (M5 in the legend) is the lap learner, gray the current stack.</figcaption>
+  </figure>
+
+<div class="table-wrap">
+<table class="results">
+  <thead><tr><th>20 laps, healthy car</th><th class="num">Current stack</th><th class="num">Lap learner</th><th class="num">Learner + stability package</th></tr></thead>
+  <tbody>
+    <tr><td>Lap time, laps 2 to 19 (median)</td><td class="num">87.88 s</td><td class="num">86.39 s</td><td class="num">86.06 s</td></tr>
+    <tr><td>Lap time, laps 15 to 19 (median)</td><td class="num">87.89 s</td><td class="num">86.38 s</td><td class="num">86.00 s</td></tr>
+    <tr><td>Largest lateral error</td><td class="num">1.25 m</td><td class="num">1.60 m</td><td class="num">1.51 m</td></tr>
+    <tr><td>Peak sideslip</td><td class="num">3.5°</td><td class="num">3.8°</td><td class="num">3.9°</td></tr>
+    <tr><td>Runs that stopped</td><td class="num">0 of 6</td><td class="num">0 of 6</td><td class="num">0 of 6</td></tr>
+  </tbody>
+  <tbody>
+    <tr><th colspan="4" class="sub">13 laps with the rear grip cut 15 %</th></tr>
+    <tr><td>Runs that stopped</td><td class="num">6 of 6</td><td class="num">1 of 6</td><td class="num">0 of 6</td></tr>
+  </tbody>
+</table>
+</div>
+
+<figure class="chart">
+    <a href="../assets/img/ll-last-lap.png" title="Open the figure at full size"><img src="../assets/img/ll-last-lap.png" width="1768" height="1461" loading="lazy" alt="Three stacked charts along one lap. Top: planned and driven speed for the learner&#x27;s last lap and for a typical lap of the current stack; the learner carries more speed into each braking zone. Middle: the speed difference. Bottom: time gained along the lap, rising to 1.45 seconds at the line."></a>
+    <figcaption><span class="hint">Tap to open at full size. </span>One run's last lap (M5, the lap learner) against a typical lap of the current stack: speed planned and driven, the difference, and the time gained along the lap.</figcaption>
+  </figure>
+
+<h2>What it costs, and what is open</h2>
+<ul>
+  <li>The time comes from the front tires. They spend 4.3 s per lap past their peak slip, against 0.6 s for the current stack.</li>
+  <li>A single speed scale for the whole track, the baseline in the APEX paper, can be faster: 85.45 s at a scale of 1.084. One step higher, at 1.094, no lap stays on the road. The learner finds its level corner by corner and does not need that margin tuned by hand.</li>
+  <li>With the rear grip cut, the learner alone still lost one run in six. With the stability package under it, none.</li>
+  <li>Not on the car yet.</li>
+</ul>
+</div>
+
+<nav class="pager" aria-label="More projects">
+  <a class="prev" href="stability.html"><small>← Previous</small><span>Stability package</span></a>
+  <a class="next" href="acceleration-interface.html"><small>Next →</small><span>Acceleration interface</span></a>
+</nav>
+</main>
+
+<footer>
+  <p>© 2026 Elijah Perez. Last updated December 2026.</p>
+</footer>
+
+</div>
+</body>
+</html>

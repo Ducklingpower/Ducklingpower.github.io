@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acceleration interface | Elijah Perez</title>
+<meta name="description" content="A model-based low-level longitudinal controller for an autonomous race car, converting an acceleration request into throttle, brake pressures and gear.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a5fb4'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-size='15' font-weight='700' text-anchor='middle' fill='white'%3EEP%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/lato-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/lato-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<nav class="nav" aria-label="Site">
+  <a class="name" href="../index.html">Elijah Perez</a>
+  <ul>
+    <li><a href="../index.html#projects">Projects</a></li>
+    <li><a href="../index.html#about">About</a></li>
+    <li><a href="../index.html#resume">Resume</a></li>
+    <li><a href="../index.html#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+<p class="crumb"><a href="../index.html#projects">← All projects</a></p>
+<header class="page-head">
+  <p class="kicker">Purdue AI Racing · on the car at the 2026 race</p>
+  <h1>Acceleration interface</h1>
+  <p class="lede">The low-level longitudinal controller. It turns one requested acceleration into a throttle position, two brake pressures and a gear, using models of the engine, the brakes and the drag instead of feedback loops.</p>
+  <dl class="facts">
+    <div><dt>Status</dt><dd>On the car. It ran the 2026 Laguna Seca time trial.</dd></div>
+    <div><dt>My part</dt><dd>The package: design and C++ implementation.</dd></div>
+    <div><dt>Tools</dt><dd>C++, ROS 2, MATLAB</dd></div>
+  </dl>
+</header>
+
+<div class="prose">
+<h2>The problem</h2>
+<p>The car's controllers decide how hard to accelerate or brake. Something has to turn that request into a throttle position, a front and a rear brake pressure, and a gear. Before this work, separate PID loops did that job.</p>
+
+<h2>How it works</h2>
+<p>The interface runs at 100 Hz and works from a force balance. A requested acceleration <math><msub><mi>a</mi><mi mathvariant="normal">des</mi></msub></math> becomes a force at the wheels, with the aerodynamic drag added so the controller in front does not have to know about it:</p>
+<div class="eq"><math display="block"><mrow><mi>F</mi><mo>=</mo><mi>m</mi><mspace width="0.167em"/><msub><mi>a</mi><mi mathvariant="normal">des</mi></msub><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mspace width="0.167em"/><mi>ρ</mi><mspace width="0.167em"/><msub><mi>C</mi><mi>d</mi></msub><mi>A</mi><mspace width="0.167em"/><msup><mi>v</mi><mn>2</mn></msup></mrow></math></div>
+<ul>
+  <li><b>Driving, <math><mrow><mi>F</mi><mo>&gt;</mo><mn>0</mn></mrow></math>.</b> The force becomes an engine torque through the gear ratio, the final drive and the driveline efficiency. The engine map for the current boost level, read at the current engine speed, turns the torque into a throttle position.</li>
+  <li><b>Braking, <math><mrow><mi>F</mi><mo>&lt;</mo><mn>0</mn></mrow></math>.</b> Engine braking is subtracted first. The rest is split between the axles by a brake bias map that depends on speed and on the deceleration asked, and a hydraulic model turns each axle's torque into a pressure.</li>
+  <li><b>Gear.</b> The interface picks the gear that makes the most power at the current road speed, and uses the planned speed and curvature ahead to time the shift.</li>
+  <li><b>Anti-lock.</b> If an axle's slip ratio passes a threshold, its pressure is clamped.</li>
+</ul>
+
+<h2>Result</h2>
+<p>At the 2026 race the same 1.8 km of track was driven both ways on the same race line at the same speed scale: first with the old velocity PID in front of the interface, then with the team's MPC sending an acceleration feedforward through it.</p>
+
+<figure class="chart">
+    <picture>
+      <source media="(max-width: 600px)" srcset="../assets/img/pair-tracking-narrow.png" width="899" height="838">
+      <img src="../assets/img/pair-tracking.png" width="1800" height="443" alt="Two bar charts. Speed error, RMS: velocity PID 3.63 metres per second, MPC with acceleration feedforward 0.54 metres per second. Acceleration error, RMS: 2.76 against 0.92 metres per second squared.">
+    </picture>
+    <figcaption>Tracking error over the same 1.8 km of track at the 2026 race. Both controllers send their request through the acceleration interface.</figcaption>
+  </figure>
+
+<div class="table-wrap">
+<table class="results">
+  <thead><tr><th>Same line, same section, same speed scale</th><th class="num">Velocity PID</th><th class="num">MPC + feedforward</th></tr></thead>
+  <tbody>
+    <tr><td>Speed error, RMS</td><td class="num">3.63 m/s</td><td class="num">0.54 m/s</td></tr>
+    <tr><td>Speed error, largest</td><td class="num">8.3 m/s</td><td class="num">3.0 m/s</td></tr>
+    <tr><td>Acceleration error against the plan, RMS</td><td class="num">2.76 m/s²</td><td class="num">0.92 m/s²</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The interface delivers what it is asked either way. The difference is what it is asked: the PID's speed trace lagged the plan by about a second into every braking zone, while the feedforward asks for the plan's own acceleration on time.</p>
+<p>On the fastest lap, 87.7 s, the interface held full throttle for 46 % of the lap. What the car still lacked on the straights was engine power, not tracking.</p>
+</div>
+
+<nav class="pager" aria-label="More projects">
+  <a class="prev" href="lap-learner.html"><small>← Previous</small><span>Lap learner</span></a>
+  <a class="next" href="ggv.html"><small>Next →</small><span>Performance envelope</span></a>
+</nav>
+</main>
+
+<footer>
+  <p>© 2026 Elijah Perez. Last updated December 2026.</p>
+</footer>
+
+</div>
+</body>
+</html>

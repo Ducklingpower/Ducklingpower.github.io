@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vehicle model | Elijah Perez</title>
+<meta name="description" content="A real-time vehicle state estimator for an autonomous race car: slip angles, slip ratios, tire loads and forces from a bicycle and a dual-track model.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a5fb4'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-size='15' font-weight='700' text-anchor='middle' fill='white'%3EEP%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/lato-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/lato-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<nav class="nav" aria-label="Site">
+  <a class="name" href="../index.html">Elijah Perez</a>
+  <ul>
+    <li><a href="../index.html#projects">Projects</a></li>
+    <li><a href="../index.html#about">About</a></li>
+    <li><a href="../index.html#resume">Resume</a></li>
+    <li><a href="../index.html#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+<p class="crumb"><a href="../index.html#projects">← All projects</a></p>
+<header class="page-head">
+  <p class="kicker">Purdue AI Racing · state estimation</p>
+  <h1>Vehicle model</h1>
+  <p class="lede">The estimator that tells every controller what the tires are doing: slip angles, slip ratios, loads and forces, per axle and per tire. A C++ package built from a MATLAB reference and checked against it on race data.</p>
+  <dl class="facts">
+    <div><dt>Status</dt><dd>A C++ package for the on-vehicle stack, validated by replaying race logs.</dd></div>
+    <div><dt>My part</dt><dd>The MATLAB reference model, the C++ package and its validation.</dd></div>
+    <div><dt>Tools</dt><dd>C++, ROS 2, MATLAB</dd></div>
+  </dl>
+</header>
+
+<div class="prose">
+<h2>The problem</h2>
+<p>The car measures speed, yaw rate, accelerations, wheel speeds, steering, brake pressures and suspension loads. It does not measure what the controllers need most: how much each tire is slipping, how much load it carries and how close it is to its limit.</p>
+
+<h2>How it works</h2>
+<p>One node takes seven sensor streams, filters and time-aligns them, and steps two models every 10 ms: a bicycle model that gives one value per axle, and a dual-track model that gives one value per tire.</p>
+
+<figure class="diagram">
+    <div class="scroll"><a href="../assets/img/vm-overview.png" title="Open the figure at full size"><img src="../assets/img/vm-overview.png" width="1800" height="818" alt="Block diagram of the vehicle model node. Inputs on the left: odometry, IMU acceleration, steering, wheel speeds, tire loads from strain gages, brakes and powertrain. An input conditioner feeds a bicycle model and a dual-track model. Outputs on the right: bicycle state and debug, dual-track state and debug, and errors."></a></div>
+    <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>The vehicle model node: inputs, the two models and the outputs. Every output carries a flag that says whether it can be trusted.</figcaption>
+  </figure>
+
+<p>What each output is built from:</p>
+<ul>
+  <li><b>Slip angles</b> from the odometry and the steering.</li>
+  <li><b>Slip ratios</b> from the odometry and the wheel speeds. With wheel speed <math><msub><mi>v</mi><mi>w</mi></msub></math> and the tire's forward speed over the ground <math><msub><mi>v</mi><mrow><mi>x</mi><mi>t</mi></mrow></msub></math>, the node publishes two forms, one bounded between −1 and 1 and the standard slip ratio <math><mi>κ</mi></math>:</li>
+</ul>
+<div class="eq"><math display="block"><mrow><msub><mi>s</mi><mi>x</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>w</mi></msub><mo>−</mo><msub><mi>v</mi><mrow><mi>x</mi><mi>t</mi></mrow></msub></mrow><mrow><mi>max</mi><mrow><mo>(</mo><mo stretchy="false">|</mo><msub><mi>v</mi><mi>w</mi></msub><mo stretchy="false">|</mo><mo>,</mo><mspace width="0.25em"/><msub><mi>v</mi><mrow><mi>w</mi><mo>,</mo><mi mathvariant="normal">min</mi></mrow></msub><mo>)</mo></mrow></mrow></mfrac><mo>,</mo><mspace width="2em"/><mi>κ</mi><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>w</mi></msub><mo>−</mo><msub><mi>v</mi><mrow><mi>x</mi><mi>t</mi></mrow></msub></mrow><mrow><mo stretchy="false">|</mo><msub><mi>v</mi><mrow><mi>x</mi><mi>t</mi></mrow></msub><mo stretchy="false">|</mo></mrow></mfrac></mrow></math></div>
+<ul>
+  <li><b>Tire loads</b> from a load transfer model driven by the accelerations, corrected by the suspension strain gages when they are available.</li>
+  <li><b>Longitudinal forces</b> from the wheel speeds, the brakes and the powertrain. <b>Lateral forces</b> from the accelerations, the odometry and the steering.</li>
+  <li><b>Lateral velocity, observed slip and the understeer gradient</b> from the lateral forces and the loads, through the <a href="tire-models.html">tire model</a> run backwards.</li>
+</ul>
+<p>Every output has its own valid flag. If a sensor stream stops, only the outputs that depend on it go invalid, and the node keeps publishing the rest.</p>
+
+<h2>Validation</h2>
+<p>The C++ node was replayed on the full log of the 2026 race and compared with the MATLAB reference sample by sample.</p>
+<ul>
+  <li>The valid flags agree 100 % of the time above 10 m/s.</li>
+  <li>The lateral velocity and understeer gradient summaries are identical to the printed digits.</li>
+  <li>The largest differences are in the forces: 108 N RMS on rear longitudinal force and about 80 N RMS on lateral force, about 3 %, from the node's sample-and-hold timing on the derivative terms.</li>
+  <li>The package has 143 tests, including each sensor stream stopping and coming back.</li>
+</ul>
+<p>The <a href="stability.html">stability package</a> reads this node for everything it knows about the tires.</p>
+</div>
+
+<nav class="pager" aria-label="More projects">
+  <a class="prev" href="tire-models.html"><small>← Previous</small><span>Tire models from track data</span></a>
+  <a class="next" href="simulator.html"><small>Next →</small><span>A simulator that drives like the car</span></a>
+</nav>
+</main>
+
+<footer>
+  <p>© 2026 Elijah Perez. Last updated December 2026.</p>
+</footer>
+
+</div>
+</body>
+</html>
