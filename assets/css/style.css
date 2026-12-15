@@ -103,6 +103,9 @@ figcaption { max-width: var(--measure); margin-top: 0.7rem; color: var(--ink-2);
 figure a { display: block; }
 
 video { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); background: #000; }
+figure.anim video { background: #fff; }
+figure.anim video.narrow { display: none; }
+figure img.print-only { display: none; }
 
 .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; margin: 1.6rem 0 0; }
 .gallery img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); }
@@ -171,6 +174,8 @@ footer { margin-top: 5rem; padding: 1.6rem 0 2.6rem; border-top: 1px solid var(-
 /* ---------- phone ---------- */
 
 @media (max-width: 600px) {
+  figure.anim video.has-narrow { display: none; }
+  figure.anim video.narrow { display: block; }
   html { font-size: 100%; }
   .wrap { padding: 0 1.1rem; }
   .intro { padding-top: 2.2rem; }
@@ -202,5 +207,6 @@ footer { margin-top: 5rem; padding: 1.6rem 0 2.6rem; border-top: 1px solid var(-
 
 @media print {
   .nav ul, .button, .pager, video { display: none; }
+  figure img.print-only { display: block; }
   body { background: #fff; }
 }

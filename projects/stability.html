@@ -33,12 +33,17 @@
 </header>
 
 <div class="prose">
-<figure class="diagram">
-    <picture>
-      <source media="(max-width: 600px)" srcset="../assets/img/stab-save-narrow.png" width="814" height="478">
-      <img src="../assets/img/stab-save.png" width="1614" height="901" alt="Top view of a left-hand corner exit. Blue car outlines follow the track through the corner and down the next straight. Red car outlines start on the same path, then rotate more and more until the car is sideways across the track.">
-    </picture>
-    <figcaption>The same corner, driven twice in simulation at full throttle with less rear grip than the software expects. Red: today's software. Blue: the same software with the stability package.</figcaption>
+<figure class="anim">
+    <video class="wide has-narrow" autoplay loop muted playsinline controls poster="../assets/img/stab-corner-poster.webp" width="1280" height="720" style="aspect-ratio: 1280 / 720" aria-label="Animation, top view of a corner exit. Two cars start on the same path. The red car, without the stability package, rotates more and more until it is sideways and spins. The blue car, with the package, stays on the track and drives away down the straight. Two small charts below show the steering and throttle of the blue car, with red areas where the package added countersteer and cut the throttle.">
+      <source src="../assets/video/stab-corner.mp4" type="video/mp4">
+      <a href="../assets/video/stab-corner.mp4">Open the animation (MP4)</a>
+    </video>
+    <video class="narrow" autoplay loop muted playsinline controls poster="../assets/img/stab-corner-narrow-poster.webp" width="720" height="900" style="aspect-ratio: 720 / 900" aria-label="Animation, top view of a corner exit. Two cars start on the same path. The red car, without the stability package, rotates more and more until it is sideways and spins. The blue car, with the package, stays on the track and drives away down the straight. Two small charts below show the steering and throttle of the blue car, with red areas where the package added countersteer and cut the throttle.">
+      <source src="../assets/video/stab-corner-narrow.mp4" type="video/mp4">
+      <a href="../assets/video/stab-corner-narrow.mp4">Open the animation (MP4)</a>
+    </video>
+    <img class="print-only" src="../assets/img/stab-corner-poster.webp" width="1280" height="720" alt="Animation, top view of a corner exit. Two cars start on the same path. The red car, without the stability package, rotates more and more until it is sideways and spins. The blue car, with the package, stays on the track and drives away down the straight. Two small charts below show the steering and throttle of the blue car, with red areas where the package added countersteer and cut the throttle.">
+    <figcaption>The same corner, driven twice in simulation at full throttle with less rear grip than the software expects. Red: today's software. Blue: the same software with the stability package. The two charts show everything the package did to save it: the red areas are the countersteer it added and the throttle it cut. Shown at half speed.</figcaption>
   </figure>
 
 <h2>Why the car spins</h2>
@@ -67,9 +72,9 @@
 <figure class="chart">
     <picture>
       <source media="(max-width: 600px)" srcset="../assets/img/stab-inputs-narrow.png" width="1208" height="1501">
-      <img src="../assets/img/stab-inputs.png" width="1782" height="1420" loading="lazy" alt="Three charts against time through the corner. Top: sideslip angle; today&#x27;s software climbs past 30 degrees and spins, with the package it peaks near 5 degrees and returns to zero. Middle: steering asked in black and steering sent in red, with a red area where countersteer is added. Bottom: throttle asked in black and throttle sent in red, with a red area where the throttle is cut.">
+      <img src="../assets/img/stab-inputs.png" width="1782" height="1420" alt="Three charts against time through the corner. Top: sideslip angle; today&#x27;s software climbs past 30 degrees and spins, with the package it peaks near 5 degrees and returns to zero. Middle: steering asked in black and steering sent in red, with a red area where countersteer is added. Bottom: throttle asked in black and throttle sent in red, with a red area where the throttle is cut.">
     </picture>
-    <figcaption>The corner in the picture above, against time. Everything in red is what the package added: a couple of degrees of countersteer and a short throttle cut, each for less than a second.</figcaption>
+    <figcaption>The same corner against time. Everything in red is what the package added: a couple of degrees of countersteer and a short throttle cut, each for less than a second.</figcaption>
   </figure>
 
 <h2>Braking hard in the middle of a corner</h2>
