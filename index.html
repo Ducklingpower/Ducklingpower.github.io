@@ -158,7 +158,7 @@
 
     <p><span class="lead-in">Problem.</span> The stack tracks its plan well, but it cannot tell when the tires are letting go. In a slide the speed controller sees the car slowing down and asks for full throttle, which turns a slide into a spin.</p>
 
-    <p><span class="lead-in">Approach.</span> I am developing a stability package that runs at 100 Hz as the last step before the car. One detector compares the car's yaw rate with what the steering asks for and with the friction available. Behind it each actuator has one job: countersteer on the steering, a brake split that follows each axle's friction budget plus anti-lock control on the brakes, and traction control on the drive. A separate lap learner lowers the speed cap where the car came close to its limit.</p>
+    <p><span class="lead-in">Approach.</span> I am developing a stability package that runs at 100 Hz as the last step before the car. One detector compares the car's yaw rate with what the steering asks for and with the friction available. Behind it each actuator has one job: countersteer on the steering, a brake split that follows each axle's friction budget plus anti-lock control on the brakes, and traction control on the drive. A separate lap learner lowers the speed cap where the car came close to its limit. The runs below also had a recovery mode switched on, which cuts drive and eases the brakes while the detector flags a slide. That mode is parked for now and may be replaced.</p>
 
     <figure class="chart">
       <picture>
