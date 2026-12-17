@@ -53,14 +53,14 @@
   <li><b>Understeer:</b> how much more steering the car needs as it corners harder, measured live instead of assumed.</li>
 </ul>
 <p>Every value carries a flag that says whether it can be trusted. If a sensor drops out, only the values that depend on it are marked bad, and the rest keep coming.</p>
-<p>Load is a good example of how close it gets, because the car has strain gages in its suspension to check it against. The figure shows the vehicle model's load estimate on its own, without the gages, next to what the gages measured. On the car the gages are blended in when they are there, and the model carries on by itself when they drop out.</p>
+<p>Load is a good example. The car has strain gages in its suspension, but on their own they are hard to use: the signal is noisy, and at rest the front gages read about 2 kN more than the tire actually carries. So the vehicle model does not take the gage at its word. It starts from its own load model and adds only the changes the gage sees that the model did not predict, which catches the crests, dips and bumps the model knows nothing about. The observed load <math><msub><mover accent="true"><mi>F</mi><mo>^</mo></mover><mi>z</mi></msub></math> is what the rest of the stack reads. If the gages drop out, <math><msub><mover accent="true"><mi>F</mi><mo>^</mo></mover><mi>z</mi></msub></math> falls back to the load model alone, which by itself stays within 280&nbsp;N RMS of the gages on the front tires and 340&nbsp;N on the rear over the whole race.</p>
 
 <figure class="chart">
     <picture>
       <source media="(max-width: 600px)" srcset="../assets/img/vm-load-narrow.png" width="901" height="821">
-      <img src="../assets/img/vm-load.png" width="1782" height="760" loading="lazy" alt="Tire load in kilonewtons against time over one lap, two lines. The strain gage measurement in black and the vehicle model&#x27;s estimate in blue lie almost on top of each other as the load swings between about zero and four kilonewtons through the corners; the estimate misses only the sharpest spikes.">
+      <img src="../assets/img/vm-load.png" width="1782" height="760" loading="lazy" alt="Tire load in kilonewtons against time over one lap, two lines. The raw strain gage signal in light gray is noisy, jumping up and down by several hundred newtons. The observed load in blue runs through the middle of it, following every rise and fall through the corners from about zero to about four and a half kilonewtons, including the sharpest spikes.">
     </picture>
-    <figcaption>About one lap of the 2026 race: the front-left tire's load as the strain gage measured it, and as the vehicle model estimated it without the gages. Over the whole race, above 15 m/s, the estimate stays within 280 N RMS of the gages on the front tires and 340 N on the rear, on loads that swing between zero and about 5,500 N.</figcaption>
+    <figcaption>About one lap of the 2026 race, front-left tire. Gray: the strain gage, raw, with only its constant offset at rest removed. Blue: the observed load <math><msub><mover accent="true"><mi>F</mi><mo>^</mo></mover><mi>z</mi></msub></math> from the vehicle model, replayed on the same race data. It follows the real load through every corner and spike without the gage's noise.</figcaption>
   </figure>
 
 <h2>Who uses it</h2>
