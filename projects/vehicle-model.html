@@ -53,6 +53,15 @@
   <li><b>Understeer:</b> how much more steering the car needs as it corners harder, measured live instead of assumed.</li>
 </ul>
 <p>Every value carries a flag that says whether it can be trusted. If a sensor drops out, only the values that depend on it are marked bad, and the rest keep coming.</p>
+<p>Load is a good example of how close it gets, because the car has strain gages in its suspension to check it against. The figure shows the vehicle model's load estimate on its own, without the gages, next to what the gages measured. On the car the gages are blended in when they are there, and the model carries on by itself when they drop out.</p>
+
+<figure class="chart">
+    <picture>
+      <source media="(max-width: 600px)" srcset="../assets/img/vm-load-narrow.png" width="901" height="821">
+      <img src="../assets/img/vm-load.png" width="1782" height="760" loading="lazy" alt="Tire load in kilonewtons against time over one lap, two lines. The strain gage measurement in black and the vehicle model&#x27;s estimate in blue lie almost on top of each other as the load swings between about zero and four kilonewtons through the corners; the estimate misses only the sharpest spikes.">
+    </picture>
+    <figcaption>About one lap of the 2026 race: the front-left tire's load as the strain gage measured it, and as the vehicle model estimated it without the gages. Over the whole race, above 15 m/s, the estimate stays within 280 N RMS of the gages on the front tires and 340 N on the rear, on loads that swing between zero and about 5,500 N.</figcaption>
+  </figure>
 
 <h2>Who uses it</h2>
 <p>The states go out on the car's network for any part of the stack to read. The <a href="stability.html">stability package</a> is built on them: it uses the slips, loads and grip to notice a slide, size the countersteer, shift the brake bias and run ABS. The <a href="lap-learner.html">lap learner</a> reads the same tire signals, through the stability package, to decide where the speed plan can go up and where it has to come down. And in simulation the path controller has been run with the live understeer value in place of its fixed-load guess.</p>
