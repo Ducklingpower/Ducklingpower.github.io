@@ -1,0 +1,4 @@
+User-agent: *
+# The pages carry a "noindex" tag (anyone with the link can open the site; search engines are asked not to list it).
+# The files under /assets/ (resume PDF, images, videos) cannot carry that tag, so crawlers are kept out of them.
+Disallow: /assets/
