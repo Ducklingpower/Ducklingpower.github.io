@@ -41,12 +41,19 @@
 <h2>Throttle: reading the engine map backwards</h2>
 <p>The engine map says how much torque the engine makes at every engine speed and throttle position. The interface needs the reverse: given the torque I want and the engine speed I have, what throttle do I ask for? So it turns the wheel force into an engine torque through the gear ratio, and reads the map backwards.</p>
 
-<figure class="photo medium">
-    <picture>
-      <source media="(max-width: 600px)" srcset="../assets/img/ai-engine-map-narrow.webp" width="857" height="845">
-      <img src="../assets/img/ai-engine-map.webp" width="1210" height="1210" alt="Three-dimensional surface of engine torque against engine speed and throttle position. Torque rises with throttle and peaks at high engine speed, where a red line traces the full-throttle torque curve.">
-    </picture>
-    <figcaption>The engine map at full boost. The interface finds the throttle that gives the torque it needs at the current engine speed.</figcaption>
+<p>The map also depends on boost. In a race, race control sets a power limit, and with it the turbo's boost target, anywhere from 6 to 30 psi. The interface is boost aware. It switches to the engine map calibrated for that boost level, and while the turbo is still building pressure it lowers the full-throttle torque it counts on by the ratio of actual to target boost. So it opens the throttle further to get the torque it wants, instead of assuming torque the engine cannot make yet.</p>
+
+<figure class="anim">
+    <video class="wide has-narrow" autoplay loop muted playsinline controls poster="../assets/img/ai-engine-map-poster.webp" width="1280" height="720" style="aspect-ratio: 1280 / 720" aria-label="Animation. Left: a three-dimensional surface of engine torque against engine speed and throttle, which grows taller each time the boost target steps up, from 6 to 30 psi. A red line runs along its full-throttle edge; right after each step it sits below the edge and rises onto it as the boost builds. Right: boost against time, the target stepping up in five levels and the actual boost following each step with a short lag.">
+      <source src="../assets/video/ai-engine-map.mp4" type="video/mp4">
+      <a href="../assets/video/ai-engine-map.mp4">Open the animation (MP4)</a>
+    </video>
+    <video class="narrow" autoplay loop muted playsinline controls poster="../assets/img/ai-engine-map-narrow-poster.webp" width="720" height="1040" style="aspect-ratio: 720 / 1040" aria-label="Animation. Left: a three-dimensional surface of engine torque against engine speed and throttle, which grows taller each time the boost target steps up, from 6 to 30 psi. A red line runs along its full-throttle edge; right after each step it sits below the edge and rises onto it as the boost builds. Right: boost against time, the target stepping up in five levels and the actual boost following each step with a short lag.">
+      <source src="../assets/video/ai-engine-map-narrow.mp4" type="video/mp4">
+      <a href="../assets/video/ai-engine-map-narrow.mp4">Open the animation (MP4)</a>
+    </video>
+    <img class="print-only" src="../assets/img/ai-engine-map-poster.webp" width="1280" height="720" alt="Animation. Left: a three-dimensional surface of engine torque against engine speed and throttle, which grows taller each time the boost target steps up, from 6 to 30 psi. A red line runs along its full-throttle edge; right after each step it sits below the edge and rises onto it as the boost builds. Right: boost against time, the target stepping up in five levels and the actual boost following each step with a short lag.">
+    <figcaption>The engine map the interface uses as the boost changes. Race control steps the boost target from 6 to 30 psi (dashed) and the actual boost follows as the turbo spools (blue). The surface is the engine map for the target boost level. The red line is the full-throttle torque the interface counts on: below the top of the map while the boost is still building, on it once the boost has arrived. The maps are the car's own; the boost trace is an illustration.</figcaption>
   </figure>
 
 <h2>Gears: follow the power</h2>
@@ -55,7 +62,7 @@
 <figure class="chart">
     <picture>
       <source media="(max-width: 600px)" srcset="../assets/img/ai-gear-shift-narrow.png" width="1227" height="841">
-      <img src="../assets/img/ai-gear-shift.png" width="1782" height="941" loading="lazy" alt="Engine power against road speed. Six gray curves, one per gear, each rising to about 330 kilowatts. A red line follows the highest available power, stepping from gear to gear at five marked upshift points.">
+      <img src="../assets/img/ai-gear-shift.png" width="1782" height="941" alt="Engine power against road speed. Six gray curves, one per gear, each rising to about 330 kilowatts. A red line follows the highest available power, stepping from gear to gear at five marked upshift points.">
     </picture>
     <figcaption>Power in each gear against road speed. The red line is what the interface uses: it shifts up where the next gear makes more power.</figcaption>
   </figure>
