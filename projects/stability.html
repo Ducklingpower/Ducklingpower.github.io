@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stability package | Elijah Perez</title>
-<meta name="description" content="A stability controller for an autonomous race car: slide detection, countersteer, brake allocation and traction control, tested in closed-loop simulation.">
+<meta name="description" content="A stability controller for an autonomous race car: slide detection, countersteer, brake bias shifting, ABS and traction control, tested in closed-loop simulation.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a5fb4'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-size='15' font-weight='700' text-anchor='middle' fill='white'%3EEP%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/lato-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/lato-bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,7 +28,7 @@
 <header class="page-head">
   <p class="kicker">Purdue AI Racing · current research</p>
   <h1>Stability package</h1>
-  <p class="lede">Our race car follows its plan very precisely, right up until the tires let go. Then nothing in the software knows the car is sliding, and a small slide turns into a spin. I'm building the layer that catches it.</p>
+  <p class="lede">Our race car follows its plan very precisely, right up until the tires let go. Then nothing in the software knows the car is sliding, and a small slide turns into a spin. I'm building the layer that lets the car take what it senses and adapt when it starts to become unstable.</p>
   <p class="meta-line">Tested in simulation, going onto the car one piece at a time · C++, ROS 2, Python</p>
 </header>
 
@@ -48,23 +48,32 @@
 
 <h2>Why the car spins</h2>
 <p>The car plans a line and a speed for every point on the track, and a controller follows that plan. It does this well. What it does not have is any sense of the tires giving up. When the rear starts to slide, the car slows down a little, the speed controller sees that it is behind its plan, and it asks for more throttle. More throttle on a sliding rear axle is exactly what finishes the spin.</p>
+<p>The plan is made ahead of time, for a car with the grip it expects. On the day, the grip is whatever it is. The point of the stability package is to give the car the ability to take what it is sensing right now and adapt to the state it is actually in: notice when it is becoming unstable, and change how it steers, brakes and drives to match.</p>
 
 <h2>What the package does</h2>
 <p>The stability package sits between the controllers and the car and runs 100 times a second. Its first job is to notice a slide. A car that is gripping rotates as fast as its steering asks for, and no faster than its tires can hold. So the package keeps a simple model of the car running next to the real one, and compares the two:</p>
 <div class="eq"><math display="block"><mrow><mi>e</mi><mo>=</mo><mi>r</mi><mo>−</mo><msub><mi>r</mi><mi mathvariant="normal">ref</mi></msub></mrow></math></div>
 <p class="where"><math><mi>r</mi></math> is how fast the car is really rotating, <math><msub><mi>r</mi><mi mathvariant="normal">ref</mi></msub></math> is how fast a gripping car would rotate with the same steering and speed. When <math><mi>e</mi></math> grows, the rear is stepping out.</p>
 
-<p>Once it sees a slide, it adjusts the three commands going to the car. Each one has a single, simple job.</p>
+<p>Once it sees a slide coming, it adjusts the three commands going to the car: steering, brakes and throttle.</p>
 
 <h3>Stability steering</h3>
 <p>The steering command is normally the sum of what the planned path needs and a correction for tracking error. The package adds a third term, a countersteer that turns the front wheels against the rotation the car should not have:</p>
-<div class="eq"><math display="block"><mrow><mi>δ</mi><mo>=</mo><msub><mi>δ</mi><mi mathvariant="normal">path</mi></msub><mo>+</mo><msub><mi>δ</mi><mi mathvariant="normal">feedback</mi></msub><mo>+</mo><msub><mi>δ</mi><mi mathvariant="normal">countersteer</mi></msub><mo>,</mo><mspace width="2em"/><msub><mi>δ</mi><mi mathvariant="normal">countersteer</mi></msub><mo>=</mo><mo>−</mo><mi>k</mi><mspace width="0.167em"/><mi>e</mi></mrow></math></div>
+<div class="eq"><math display="block"><mrow><mi>δ</mi><mo>=</mo><msub><mi>δ</mi><mi mathvariant="normal">path</mi></msub><mo>+</mo><msub><mi>δ</mi><mi mathvariant="normal">feedback</mi></msub><mo>+</mo><msub><mi>δ</mi><mi mathvariant="normal">countersteer</mi></msub></mrow></math></div>
+<div class="eq"><math display="block"><mrow><msub><mi>δ</mi><mi mathvariant="normal">countersteer</mi></msub><mo>=</mo><mo>−</mo><mi>k</mi><mspace width="0.167em"/><mi>e</mi></mrow></math></div>
 <p class="where">The gain <math><mi>k</mi></math> is not fixed. It is zero while the rear tires grip and rises as they let go, and the countersteer is limited in size and in how fast it can change.</p>
 
 <h3>Stability braking</h3>
-<p>A tire that is cornering hard has little grip left for braking. The package works out how much brake force the rear axle can still take while it carries the corner, and moves anything beyond that to the front:</p>
-<div class="eq"><math display="block"><mrow><msub><mi>F</mi><mi mathvariant="normal">brake</mi></msub><mo>≤</mo><mi>μ</mi><msub><mi>F</mi><mi>z</mi></msub><mspace width="0.167em"/><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mfrac><msub><mi>F</mi><mi>y</mi></msub><mrow><mi>μ</mi><msub><mi>F</mi><mi>z</mi></msub></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></math></div>
-<p class="where"><math><msub><mi>F</mi><mi mathvariant="normal">brake</mi></msub></math> is the brake force at the rear axle, <math><mrow><mi>μ</mi><msub><mi>F</mi><mi>z</mi></msub></mrow></math> is the most the rear tires can do in any direction at their present load, and <math><msub><mi>F</mi><mi>y</mi></msub></math> is the side force they are already making.</p>
+<p>Braking gets two tools. Brake bias shifting acts first, from what the rear tires can still take. ABS steps in when a wheel actually starts to lock.</p>
+<p><b>Brake bias shifting.</b> The car splits its brake pressure between the front and rear axles with a fixed bias map. But a tire that is cornering hard has little grip left for braking, so going into a corner the map can ask the rear for more than it can give. The package works out how much brake force the rear can still take while it carries the corner, and shifts the bias forward until the rear gets no more than that:</p>
+<div class="eq"><math display="block"><mrow><mi>b</mi><mo>=</mo><mi>max</mi><mspace width="0"/><mrow><mo>(</mo><msub><mi>b</mi><mi mathvariant="normal">map</mi></msub><mo>,</mo><mspace width="0.278em"/><mn>1</mn><mo>−</mo><mfrac><msubsup><mi>F</mi><mi>r</mi><mi>max</mi></msubsup><msub><mi>F</mi><mi mathvariant="normal">brake</mi></msub></mfrac><mo>)</mo></mrow></mrow></math></div>
+<div class="eq"><math display="block"><mrow><msubsup><mi>F</mi><mi>r</mi><mi>max</mi></msubsup><mo>=</mo><mi>μ</mi><msub><mi>F</mi><mrow><mi>z</mi><mo>,</mo><mi>r</mi></mrow></msub><mspace width="0.167em"/><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mfrac><msub><mi>F</mi><mrow><mi>y</mi><mo>,</mo><mi>r</mi></mrow></msub><mrow><mi>μ</mi><msub><mi>F</mi><mrow><mi>z</mi><mo>,</mo><mi>r</mi></mrow></msub></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></math></div>
+<p class="where"><math><mi>b</mi></math> is the share of the braking that goes to the front axle and <math><msub><mi>b</mi><mi mathvariant="normal">map</mi></msub></math> is the share the bias map asks for. <math><msub><mi>F</mi><mi mathvariant="normal">brake</mi></msub></math> is the total brake force asked, <math><mrow><mi>μ</mi><msub><mi>F</mi><mrow><mi>z</mi><mo>,</mo><mi>r</mi></mrow></msub></mrow></math> is the most the rear tires can do in any direction at their present load, and <math><msub><mi>F</mi><mrow><mi>y</mi><mo>,</mo><mi>r</mi></mrow></msub></math> is the side force they are already making, so <math><msubsup><mi>F</mi><mi>r</mi><mi>max</mi></msubsup></math> is the brake force they have left. The front takes the extra only up to its own limit; braking that fits on neither axle is dropped.</p>
+<p><b>ABS.</b> ABS watches the wheels on each axle. When their slip under braking passes a threshold, it walks that axle's pressure down in proportion to how far past it they are, and lets it come back as the wheels spin up again:</p>
+<div class="eq"><math display="block"><mrow><msub><mi>p</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>p</mi><mi>k</mi></msub><mo>−</mo><msub><mi>k</mi><mi>p</mi></msub><mspace width="0.167em"/><mo stretchy="false">(</mo><mi>κ</mi><mo>−</mo><msub><mi>κ</mi><mi mathvariant="normal">on</mi></msub><mo stretchy="false">)</mo></mrow></math></div>
+<div class="eq"><math display="block"><mrow><msub><mi>p</mi><mi mathvariant="normal">sent</mi></msub><mo>=</mo><mi>min</mi><mo stretchy="false">(</mo><msub><mi>p</mi><mi mathvariant="normal">asked</mi></msub><mo>,</mo><mspace width="0.167em"/><msub><mi>p</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow></math></div>
+<p class="where"><math><mi>κ</mi></math> is the axle's braking slip ratio, <math><msub><mi>κ</mi><mi mathvariant="normal">on</mi></msub></math> is the threshold, and <math><msub><mi>p</mi><mi>k</mi></msub></math> is the pressure ABS allows at step <math><mi>k</mi></math>, starting from what was asked when it switched on. It lets go once <math><mi>κ</mi></math> drops below a second, lower threshold.</p>
+<p>Today's software already has ABS. The package takes it in and runs it last, so nothing after it can put pressure back on an axle it has just relieved.</p>
 
 <h3>Traction control</h3>
 <p>If the rear wheels start to spin under power, the throttle is cut until they hook up again.</p>
@@ -78,26 +87,26 @@
   </figure>
 
 <h2>Braking hard in the middle of a corner</h2>
-<p>The second test is the opposite case. The car is told to brake hard while it is already cornering, again on a rear axle with less grip than expected. Today's software asks both axles for full braking and the rear slides. The package takes brake pressure off the rear for the moment it is needed.</p>
+<p>The second test is the opposite case. The car is told to brake hard while it is already cornering, again on a rear axle with less grip than expected. Today's software asks both axles for full braking. Its ABS steps in when the wheels start to lock, but that does not stop the rear from stepping out. With the package, the bias shift acts first, 0.85 s before the slide starts, and moves braking off the rear while the rear is busy cornering. ABS then catches the front wheels as they start to lock, and a touch of countersteer comes last.</p>
 
 <figure class="chart">
     <picture>
-      <source media="(max-width: 600px)" srcset="../assets/img/stab-brake-narrow.png" width="1478" height="1141">
-      <img src="../assets/img/stab-brake.png" width="1782" height="1101" loading="lazy" alt="Two charts against time. Top: sideslip angle; today&#x27;s software peaks at about 13 degrees, with the package about 7 degrees. Bottom: rear brake pressure asked in black and sent in red, with a red area where pressure is taken off the rear.">
+      <source media="(max-width: 600px)" srcset="../assets/img/stab-brake-narrow.png" width="902" height="1501">
+      <img src="../assets/img/stab-brake.png" width="1782" height="1420" loading="lazy" alt="Three charts against time. Top: sideslip angle; today&#x27;s software peaks at about 13 degrees, with the package about 7 degrees. Middle: the front axle&#x27;s share of the braking, asked in black at about 50 percent and after the bias shift in red at about 57 to 64 percent, with a red area between them. Bottom: front brake pressure asked in black and sent in red, with red areas where ABS released the front brake.">
     </picture>
-    <figcaption>A hard brake step mid-corner. The red area is brake pressure the package kept away from the rear axle.</figcaption>
+    <figcaption>A hard brake step mid-corner. Everything in red is what the package did: it moved the braking forward, from about half on the front to about 60 %, and ABS released the front brake twice as the front wheels started to lock. ABS acted in both runs; the difference is the braking moved off the rear.</figcaption>
   </figure>
 
 <h2>How it did</h2>
-<p>Every test was run six times with and six times without the package, in simulation, with the rear grip cut by 15 % in a way the software is not told about.</p>
+<p>Every test was run six times with and six times without the package, in simulation, with the rear grip cut by 15 % in a way the software is not told about. Both sides had ABS, so the numbers show what the rest of the package adds.</p>
 <ul>
   <li><b>Full throttle out of the corner:</b> today's software spun all six times. With the package the car never slid more than 5.2°.</li>
   <li><b>Hard brake mid-corner:</b> the slide peaked at 10.9 to 13.5° without the package and 5.8 to 7.5° with it.</li>
   <li><b>Thirteen laps on that weak rear axle:</b> today's software stopped in all six runs, within three laps. With the package all six finished.</li>
   <li><b>A healthy car on a normal lap:</b> the package barely acts and the lap time does not change (87.92 s against 87.88 s).</li>
 </ul>
-<p>It is not free. On the brake test the car runs wider, more than 2 m off its line in four of the six runs, because grip saved at the rear is paid for at the front. And on a line that deliberately asks for one and a half times the available braking, the package stayed closer to the line but two of six runs stopped. That case is still open.</p>
-<p>None of this has run on the real car yet. It goes into the team's software one piece at a time, each with its own tests, a replay on logged data and a silent run on the car before it is allowed to act. The slide detection is first, and it is in review now.</p>
+<p>It is not free. On the brake test the car runs wider, more than 2 m off its line in four of the six runs, because grip saved at the rear is paid for at the front. And on a line that deliberately asks for one and a half times the available braking, the package stayed closer to the line, but two of its six runs stopped, against none without it. That case is still open.</p>
+<p>None of this has run on the real car yet. It goes into the team's software one piece at a time, each with its own tests, a replay on logged data and a silent run on the car before it is allowed to act. The slide detection is first, and it is in review now. ABS and brake bias shifting are written for the team's code and come next.</p>
 </div>
 
 <nav class="pager" aria-label="More projects">

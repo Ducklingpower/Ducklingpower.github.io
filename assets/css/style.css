@@ -80,7 +80,7 @@ section { padding: 4.4rem 0 0; }
 section > h2::before { content: ""; display: block; width: 3.2rem; height: 3px; margin-bottom: 1.3rem; background: var(--accent); }
 section > p, .prose > p, .prose > ul, .prose > ol { max-width: var(--measure); }
 .group-title { margin: 2.6rem 0 0.35rem; font-size: 1.24rem; }
-.group-note { color: var(--ink-2); margin: 0 0 1.2rem; max-width: var(--measure); }
+.group-note { margin: 0 0 1.2rem; max-width: var(--measure); }
 
 /* ---------- project cards ---------- */
 
@@ -97,7 +97,7 @@ section > p, .prose > p, .prose > ul, .prose > ol { max-width: var(--measure); }
 .card h3 a::after { content: ""; position: absolute; inset: 0; }          /* the whole card is the link */
 .card:hover h3 a { color: var(--accent); }
 .card p { margin: 0 0 0.7rem; font-size: 0.95rem; line-height: 1.5; }
-.card .tag { margin: auto 0 0; color: var(--ink-2); font-size: 0.84rem; }
+.card .tag { margin: auto 0 0; font-size: 0.84rem; }
 
 /* ---------- figures ---------- */
 
@@ -125,16 +125,16 @@ figure img.print-only { display: none; }
 .crumb a { text-decoration: none; }
 .crumb a:hover { text-decoration: underline; }
 .page-head { padding: 1.6rem 0 0; }
-.kicker { margin: 0 0 0.5rem; color: var(--ink-2); font-size: 0.93rem; }
+.kicker { margin: 0 0 0.5rem; font-size: 0.93rem; }
 .page-head h1 { font-size: 2.2rem; }
 .page-head .lede { margin-bottom: 0.9rem; }
-.meta-line { color: var(--ink-2); font-size: 0.93rem; margin: 0 0 0.4rem; }
+.meta-line { font-size: 0.93rem; margin: 0 0 0.4rem; }
 .lede-2 { max-width: var(--measure); margin: 0 0 1.3rem; }
 
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 0 0 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .facts > div { padding: 0.8rem 1.05rem 0.85rem; border-left: 1px solid var(--line); }
 .facts > div:first-child { border-left: 0; }
-.facts dt { color: var(--ink-2); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 0.2rem; }
+.facts dt { font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 0.2rem; }
 .facts dd { margin: 0; font-size: 0.95rem; line-height: 1.45; }
 
 .prose h2 { font-size: 1.42rem; margin: 2.7rem 0 0.8rem; }
@@ -144,23 +144,24 @@ figure img.print-only { display: none; }
 .prose li { margin-bottom: 0.35rem; }
 
 .eq { overflow-x: auto; overflow-y: hidden; margin: 1.1rem 0 1.25rem; padding: 0.2rem 0; }
+.eq + .eq { margin-top: -0.55rem; }
 math { font-family: "Site Math", "Latin Modern Math", "STIX Two Math", "Cambria Math", math; font-size: 1.04em; }
 .eq math { font-size: 1.08em; }
-.where { color: var(--ink-2); font-size: 0.93rem; }
+.where { font-size: 0.93rem; }
 
 table.results { border-collapse: collapse; width: 100%; margin: 1.2rem 0 1.5rem; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
 table.results th, table.results td { text-align: left; padding: 0.5rem 0.9rem 0.5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-table.results thead th { font-size: 0.86rem; color: var(--ink-2); font-weight: 400; border-bottom: 1px solid #c9ccc6; }
+table.results thead th { font-size: 0.86rem; font-weight: 400; border-bottom: 1px solid #c9ccc6; }
 table.results td.num, table.results th.num { text-align: right; padding-right: 0; padding-left: 0.9rem; white-space: nowrap; }
 .table-wrap { overflow-x: auto; }
-table.results th.sub { padding-top: 1.3rem; font-size: 0.86rem; color: var(--ink-2); font-weight: 400; border-bottom: 1px solid #c9ccc6; }
+table.results th.sub { padding-top: 1.3rem; font-size: 0.86rem; font-weight: 400; border-bottom: 1px solid #c9ccc6; }
 .hint { display: none; }
-.note { color: var(--ink-2); font-size: 0.92rem; max-width: var(--measure); }
+.note { font-size: 0.92rem; max-width: var(--measure); }
 
 .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3.6rem; padding-top: 1.3rem; border-top: 1px solid var(--line); font-size: 0.95rem; }
 .pager a { text-decoration: none; max-width: 48%; }
 .pager a:hover span { text-decoration: underline; }
-.pager small { display: block; color: var(--ink-2); font-size: 0.82rem; }
+.pager small { display: block; font-size: 0.82rem; }
 .pager .next { text-align: right; margin-left: auto; }
 
 /* ---------- resume and contact ---------- */
