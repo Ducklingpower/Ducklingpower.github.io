@@ -43,7 +43,8 @@
 
 <h2>The approach</h2>
 <p>A simulator that is too forgiving hides exactly the problems that show up at the limit. So the test I set was strict: replay a real race in the simulator, with the same software, the same race line and the same speeds, and see whether the simulated car does what the real one did.</p>
-<p>To get there I ran the simulator and the car's full software without a window, several copies at a time, working through lists of settings. I changed the simulator's tires, its actuators, its driveline and where its sensors sit, and scored every change over whole laps against the 2026 race logs: slip angles, how much the body slides, and how far the car is from its line.</p>
+<p>So I tuned the parts of the simulated car that decide how it behaves at the limit: the tire model, the spring stiffnesses, the front anti-roll bar, and the steering, brake and throttle delays, meaning how long the car takes to answer each command. Every one of them was estimated from the real car's own data from on-track sessions. The tire curves come from how the real tires slipped under load, the springs from the measured wheel rates, and the anti-roll bar from how the strain gages in the suspension saw load move across the car in corners. Smaller fixes covered the driveline and where the sensors sit.</p>
+<p>To check each change I ran the simulator and the car's full software without a window, several copies at a time, working through lists of settings, and scored every one over whole laps against the 2026 race logs: slip angles, how much the body slides, and how far the car is from its line.</p>
 
 <h2>How close it gets</h2>
 <p>The check at the end was the race itself. The seven timed laps of the 2026 time trial were driven again in the simulator, on the same race line and at the same speed setting as the real car on each lap.</p>
