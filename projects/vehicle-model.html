@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vehicle model | Elijah Perez</title>
-<meta name="description" content="A real-time vehicle state estimator for an autonomous race car: slip angles, slip ratios, tire loads and forces from a bicycle and a dual-track model.">
+<meta name="description" content="A real-time vehicle state estimator for an autonomous race car: tire slips, loads, forces, grip in use and the car&#x27;s sideways velocity, published for planning and control to use.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a5fb4'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-size='15' font-weight='700' text-anchor='middle' fill='white'%3EEP%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/lato-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/lato-bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,7 +28,7 @@
 <header class="page-head">
   <p class="kicker">Purdue AI Racing · state estimation</p>
   <h1>Vehicle model</h1>
-  <p class="lede">The car can measure its speed, its rotation and its wheel speeds. It cannot measure the things a controller most wants to know: how much each tire is slipping, how much load it carries, and how close it is to letting go. The vehicle model works those out, 100 times a second.</p>
+  <p class="lede">The car can measure its speed, its rotation and its wheel speeds. It cannot measure what the rest of the software most needs to know: how hard each tire is working, how much load it carries and how close it is to letting go. The vehicle model is a state estimator that works those out 100 times a second and publishes them across the stack, so planning and control can make their decisions on the car's real state instead of on guesses made ahead of time.</p>
   <p class="meta-line">C++ package for the on-vehicle software, checked against race logs · C++, ROS 2, MATLAB</p>
 </header>
 
@@ -38,13 +38,24 @@
     <figcaption><span class="hint">Scroll sideways, or tap to open at full size. </span>What goes in and what comes out. Two models run side by side: a simple one that treats each axle as a single tire, and a full one that tracks all four.</figcaption>
   </figure>
 
-<h2>What it works out</h2>
-<p>Seven streams of sensor data come in. The node lines them up in time, filters them, and steps both models every 10 ms.</p>
-<p>Slip angles come from the car's motion and its steering. Slip ratios compare each wheel's speed <math><msub><mi>v</mi><mi>w</mi></msub></math> with how fast that corner of the car is really moving over the ground, <math><msub><mi>v</mi><mi>x</mi></msub></math>:</p>
-<div class="eq"><math display="block"><mrow><mi>κ</mi><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>w</mi></msub><mo>−</mo><msub><mi>v</mi><mi>x</mi></msub></mrow><mrow><mo stretchy="false">|</mo><msub><mi>v</mi><mi>x</mi></msub><mo stretchy="false">|</mo></mrow></mfrac></mrow></math></div>
-<p>The load on each tire comes from a model of how braking, cornering and downforce shift weight around the car, corrected by the strain gages in the suspension when they are available. Forces along the tire come from the wheel speeds, the brakes and the engine. Forces across the tire come from the car's accelerations.</p>
-<p>With the forces and loads known, the <a href="tire-models.html">tire model</a> is run backwards to get the slip that must be producing them. That gives the car's sideways velocity, which is one of the hardest things to measure on any car, without a dedicated sensor.</p>
-<p>Every number that comes out carries a flag that says whether it can be trusted. If one sensor drops out, only the numbers that depend on it are marked bad, and the rest keep coming.</p>
+<h2>Why the stack needs it</h2>
+<p>Much of our software works from numbers fixed ahead of time. The path controller is a good example. It works out how much the car understeers from a tire model that assumes the load on each tire never changes. In the fast, heavily loaded corners after the Corkscrew that assumption is wrong: the controller thinks the front tires are saturated, its two halves start to fight, and the car oscillates. The quick fix was a clamp on that number. The better fix is to stop guessing: estimate what the car is actually doing, and hand it to every part of the stack that needs it.</p>
+
+<h2>What it estimates</h2>
+<p>Every 10 ms the node takes in seven sensor streams, lines them up in time, filters them, and runs two models side by side: a simple one that treats each axle as a single tire, and a full one that tracks all four. Out come, for every axle and every tire:</p>
+<ul>
+  <li><b>Slip angle:</b> the angle between where the tire points and where it is actually going.</li>
+  <li><b>Slip ratio:</b> how much faster or slower the wheel spins than the car moves over the ground, which shows a wheel spinning up or locking.</li>
+  <li><b>Load:</b> from a model of how braking, cornering and downforce move weight around the car, corrected by the strain gages in the suspension.</li>
+  <li><b>Forces:</b> along the tire and across it.</li>
+  <li><b>Grip:</b> the most each tire can give at its present load, and how much of that it is using right now.</li>
+  <li><b>Sideways velocity:</b> one of the hardest things to measure on any car. Here it comes from running the <a href="tire-models.html">tire model</a> backwards, without a dedicated sensor.</li>
+  <li><b>Understeer:</b> how much more steering the car needs as it corners harder, measured live instead of assumed.</li>
+</ul>
+<p>Every value carries a flag that says whether it can be trusted. If a sensor drops out, only the values that depend on it are marked bad, and the rest keep coming.</p>
+
+<h2>Who uses it</h2>
+<p>The states go out on the car's network for any part of the stack to read. The <a href="stability.html">stability package</a> is built on them: it uses the slips, loads and grip to notice a slide, size the countersteer, shift the brake bias and run ABS. The <a href="lap-learner.html">lap learner</a> reads the same tire signals, through the stability package, to decide where the speed plan can go up and where it has to come down. And in simulation the path controller has been run with the live understeer value in place of its fixed-load guess.</p>
 
 <h2>Checking it</h2>
 <p>I wrote the model twice: first in MATLAB, where it is easy to study, then in C++ for the car. To check that the two agree, the C++ version was fed the complete log of the 2026 race and compared with the MATLAB version sample by sample.</p>
@@ -54,7 +65,6 @@
   <li>The biggest differences are in the forces, about 3 %, and come from small timing differences between the two.</li>
   <li>The package carries 143 tests, including every sensor stream stopping and coming back.</li>
 </ul>
-<p>The <a href="stability.html">stability package</a> gets everything it knows about the tires from here.</p>
 </div>
 
 <nav class="pager" aria-label="More projects">
